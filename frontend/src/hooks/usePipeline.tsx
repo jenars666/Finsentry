@@ -62,7 +62,7 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
         });
         setResult(res);
         if (res.cases && res.cases.length > 0) {
-          setSelectedCaseId(res.cases[0].case_id);
+          setSelectedCaseId(res.cases[0].dossier_id);
         }
         return res;
       } catch (err: unknown) {
@@ -86,7 +86,7 @@ export function PipelineProvider({ children }: { children: ReactNode }) {
   const cases = result?.cases ?? [];
   const sarReports = result?.sar_reports ?? [];
 
-  // Extract entity IDs from cases; fall back to SAR report subjects
+  // Extract entity IDs from cases; fall back to FIR report subjects
   const entityIds = (() => {
     const fromCases = cases.map((c) => c.primary_entity);
     const fromSARs = sarReports.map((s) => s.subject_entity);

@@ -1,8 +1,8 @@
 """
-FinSentry - Investigation Case Data Models
+Shield Matrix - Investigation Dossier Data Models
 ================================================
 
-Pydantic models for structured investigation case outputs.
+Pydantic models for structured investigation dossier outputs.
 
 Models
 ------
@@ -11,7 +11,7 @@ RiskIndicator
 Evidence
     A piece of supporting evidence linking transactions and entities.
 Case
-    A complete investigation case aggregating alerts, graph insights,
+    A complete investigation dossier aggregating alerts, graph insights,
     and fraud scores into an investigator-ready package.
 """
 
@@ -40,7 +40,7 @@ class RiskIndicator(BaseModel):
 
 
 class Evidence(BaseModel):
-    """A piece of supporting evidence for an investigation case.
+    """A piece of supporting evidence for an investigation dossier.
 
     Attributes:
         evidence_type:        Category of evidence (e.g. ``transaction_pattern``,
@@ -57,13 +57,13 @@ class Evidence(BaseModel):
 
 
 class Case(BaseModel):
-    """A structured investigation case.
+    """A structured investigation dossier.
 
     Aggregates suspicious transactions, fraud scores, graph metrics,
     and supporting evidence into a single investigator-ready case.
 
     Attributes:
-        case_id:           Unique case identifier.
+        dossier_id:           Unique case identifier.
         primary_entity:    The main entity under investigation.
         related_entities:  Other entities involved in the case.
         transactions:      Transaction IDs associated with the case.
@@ -75,7 +75,7 @@ class Case(BaseModel):
         created_at:        Timestamp when the case was built.
     """
 
-    case_id: str
+    dossier_id: str
     primary_entity: str
     related_entities: list[str] = Field(default_factory=list)
     transactions: list[str] = Field(default_factory=list)

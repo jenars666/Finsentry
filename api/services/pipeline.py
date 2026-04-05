@@ -1,18 +1,18 @@
 """
-FinSentry - Pipeline Orchestration Service
+Shield Matrix - Pipeline Orchestration Service
 ===============================================
 
 Manages in-memory application state and orchestrates the full
-FinSentry pipeline across API requests.
+Shield Matrix pipeline across API requests.
 
 Functions
 ---------
 run_investigation_pipeline
     Fraud detection → Graph building → Graph analysis → Case building.
 generate_sar_for_case
-    SAR report generation for a specific case.
+    FIR report generation for a specific case.
 validate_sar_report
-    Compliance validation of a SAR report.
+    Compliance validation of a FIR report.
 """
 
 from __future__ import annotations
@@ -22,17 +22,17 @@ from typing import Optional
 
 import networkx as nx
 
-from case_builder.builder import CaseBuilder
-from case_builder.models import Case
+from dossier_manager.builder import CaseBuilder
+from dossier_manager.models import Case
 from compliance_validator.models import ValidationResult
 from compliance_validator.validator import ComplianceValidator
-from fraud_detection.detector import FraudDetector
-from fraud_detection.models import DetectionResult, RiskLevel
+from anomaly_engine.detector import FraudDetector
+from anomaly_engine.models import DetectionResult, RiskLevel
 from graph_engine.analyzer import GraphAnalyzer
 from graph_engine.builder import GraphBuilder
 from ingestion.schema import NormalizedTransaction
-from sar_generator.generator import SARGenerator
-from sar_generator.models import SARReport
+from incident_reporter.generator import SARGenerator
+from incident_reporter.models import SARReport
 from utils.logging import get_logger
 
 logger = get_logger("api.services.pipeline")
@@ -53,8 +53,8 @@ class AppState:
         fraud_results:  Results from last detection run.
         graph:          Transaction NetworkX DiGraph.
         analyzer:       GraphAnalyzer wrapping the graph.
-        cases:          Generated investigation cases (keyed by case_id).
-        sar_reports:    Generated SAR reports (keyed by report_id).
+        cases:          Generated investigation dossiers (keyed by dossier_id).
+        sar_reports:    Generated FIR reports (keyed by report_id).
     """
 
     transactions: list[NormalizedTransaction] = field(default_factory=list)
@@ -135,7 +135,7 @@ def run_investigation_pipeline(
     1. Fraud detection (if not already done).
     2. Build transaction graph.
     3. Analyse graph (centrality, communities, cycles, risk scores).
-    4. Build investigation cases.
+    4. Build investigation dossiers.
 
     Args:
         fraud_threshold: Minimum fraud probability for case inclusion.
@@ -173,25 +173,25 @@ def run_investigation_pipeline(
     state.analyzer = analyzer
 
     # 4. Build cases
-    case_builder = CaseBuilder(fraud_threshold=fraud_threshold)
-    cases = case_builder.build_cases(
+    dossier_manager = CaseBuilder(fraud_threshold=fraud_threshold)
+    cases = dossier_manager.build_cases(
         transactions=state.transactions,
         fraud_results=state.fraud_results,
         entity_risk_scores=entity_risk_scores,
         graph=graph,
     )
 
-    state.cases = {c.case_id: c for c in cases}
+    state.cases = {c.dossier_id: c for c in cases}
 
     logger.info("Investigation pipeline complete: %d cases generated", len(cases))
     return cases
 
 
-def generate_sar_for_case(case_id: str) -> SARReport:
-    """Generate a SAR report for a specific investigation case.
+def generate_sar_for_case(dossier_id: str) -> SARReport:
+    """Generate a FIR report for a specific investigation dossier.
 
     Args:
-        case_id: The case ID to generate a report for.
+        dossier_id: The case ID to generate a report for.
 
     Returns:
         Generated SARReport.
@@ -199,12 +199,12 @@ def generate_sar_for_case(case_id: str) -> SARReport:
     Raises:
         ValueError: If the case or required pipeline state is missing.
     """
-    if case_id not in state.cases:
-        raise ValueError(f"Case '{case_id}' not found.")
+    if dossier_id not in state.cases:
+        raise ValueError(f"Case '{dossier_id}' not found.")
     if state.graph is None or state.analyzer is None:
         raise ValueError("Pipeline has not been run. Call /investigate first.")
 
-    case = state.cases[case_id]
+    case = state.cases[dossier_id]
     generator = SARGenerator(state.graph, state.analyzer)
     report = generator.generate_sar(
         case=case,
@@ -213,12 +213,12 @@ def generate_sar_for_case(case_id: str) -> SARReport:
     )
 
     state.sar_reports[report.report_id] = report
-    logger.info("Generated SAR %s for case %s", report.report_id, case_id)
+    logger.info("Generated FIR %s for case %s", report.report_id, dossier_id)
     return report
 
 
 def validate_sar_report(report: SARReport) -> ValidationResult:
-    """Validate a SAR report against compliance rules.
+    """Validate a FIR report against compliance rules.
 
     Args:
         report: The SARReport to validate.
@@ -229,7 +229,7 @@ def validate_sar_report(report: SARReport) -> ValidationResult:
     validator = ComplianceValidator()
     result = validator.validate(report)
     logger.info(
-        "Validated SAR %s: valid=%s (%d errors, %d warnings)",
+        "Validated FIR %s: valid=%s (%d errors, %d warnings)",
         report.report_id,
         result.is_valid,
         result.error_count,

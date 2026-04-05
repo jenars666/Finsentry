@@ -186,8 +186,8 @@ export default function GraphView({ entityIds, onEntitySelect }: Props) {
 
   if (entityIds.length === 0) {
     return (
-      <div className="rounded-xl border border-gray-200 bg-white p-6">
-        <h3 className="text-base font-semibold text-gray-800 mb-2">
+      <div className="rounded-xl border border-cyan-900/40 bg-[#0b1120] border border-cyan-900/30 shadow-[0_0_15px_rgba(8,145,178,0.1)] p-6">
+        <h3 className="text-base font-semibold text-slate-200 mb-2">
           Transaction Network
         </h3>
         <p className="text-sm text-gray-400">
@@ -198,17 +198,17 @@ export default function GraphView({ entityIds, onEntitySelect }: Props) {
   }
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white overflow-hidden">
-      <div className="border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+    <div className="rounded-xl border border-cyan-900/40 bg-[#0b1120] border border-cyan-900/30 shadow-[0_0_15px_rgba(8,145,178,0.1)] overflow-hidden">
+      <div className="border-b border-cyan-900/40 px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <h3 className="text-base font-semibold text-gray-800">
+          <h3 className="text-base font-semibold text-slate-200">
             Transaction Network
             <span className="ml-2 text-sm font-normal text-gray-400">
               ({graphData.nodes.length} nodes, {graphData.links.length} edges)
             </span>
           </h3>
           {/* Risk color legend */}
-          <div className="flex items-center gap-3 text-[10px] text-gray-500">
+          <div className="flex items-center gap-3 text-[10px] text-slate-500">
             <span className="flex items-center gap-1">
               <span className="inline-block h-2.5 w-2.5 rounded-full bg-red-500" />
               High
@@ -218,7 +218,7 @@ export default function GraphView({ entityIds, onEntitySelect }: Props) {
               Medium
             </span>
             <span className="flex items-center gap-1">
-              <span className="inline-block h-2.5 w-2.5 rounded-full bg-blue-500" />
+              <span className="inline-block h-2.5 w-2.5 rounded-full bg-cyan-400" />
               Normal
             </span>
           </div>
@@ -239,11 +239,11 @@ export default function GraphView({ entityIds, onEntitySelect }: Props) {
           </span>
         </div>
         {loading && (
-          <span className="text-xs text-blue-600 animate-pulse">Loading…</span>
+          <span className="text-xs text-cyan-500 animate-pulse">Loading…</span>
         )}
       </div>
 
-      <div ref={containerRef} className="h-[400px] bg-gray-50 relative">
+      <div ref={containerRef} className="h-[400px] bg-[#050b14] relative">
         {graphData.nodes.length > 0 && (
           <ForceGraph2D
             graphData={graphData}
@@ -282,11 +282,11 @@ export default function GraphView({ entityIds, onEntitySelect }: Props) {
 
         {/* Hover tooltip */}
         {hoveredNode && (
-          <div className="absolute top-3 right-3 z-10 bg-white border border-gray-200 rounded-lg shadow px-3 py-2 pointer-events-none">
-            <p className="text-xs font-mono font-semibold text-gray-700">
+          <div className="absolute top-3 right-3 z-10 bg-[#0b1120] border border-cyan-900/30 shadow-[0_0_15px_rgba(8,145,178,0.1)] border border-cyan-900/40 rounded-lg shadow px-3 py-2 pointer-events-none">
+            <p className="text-xs font-mono font-semibold text-slate-300">
               {hoveredNode.id}
             </p>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Risk:{" "}
               <span
                 className={`font-bold ${
@@ -294,7 +294,7 @@ export default function GraphView({ entityIds, onEntitySelect }: Props) {
                     ? "text-red-600"
                     : hoveredNode.riskScore >= 0.4
                     ? "text-amber-600"
-                    : "text-blue-600"
+                    : "text-cyan-500"
                 }`}
               >
                 {(hoveredNode.riskScore * 100).toFixed(0)}%
@@ -306,46 +306,46 @@ export default function GraphView({ entityIds, onEntitySelect }: Props) {
 
       {/* Selected entity panel */}
       {selected && (
-        <div className="border-t border-gray-200 bg-gray-50 px-6 py-4">
+        <div className="border-t border-cyan-900/40 bg-[#050b14] px-6 py-4">
           <div className="flex items-center justify-between mb-2">
-            <h4 className="text-sm font-semibold text-gray-700">
+            <h4 className="text-sm font-semibold text-slate-300">
               {selected.entity_id}
             </h4>
             <button
               onClick={() => setSelected(null)}
-              className="text-xs text-gray-400 hover:text-gray-600"
+              className="text-xs text-gray-400 hover:text-slate-400"
             >
               Close
             </button>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
-            <div className="bg-white rounded-lg p-2 border border-gray-200">
+            <div className="bg-[#0b1120] border border-cyan-900/30 shadow-[0_0_15px_rgba(8,145,178,0.1)] rounded-lg p-2 border border-cyan-900/40">
               <p className="text-gray-400">Degree</p>
-              <p className="font-semibold text-gray-700">
+              <p className="font-semibold text-slate-300">
                 {selected.degree_centrality.toFixed(3)}
               </p>
             </div>
-            <div className="bg-white rounded-lg p-2 border border-gray-200">
+            <div className="bg-[#0b1120] border border-cyan-900/30 shadow-[0_0_15px_rgba(8,145,178,0.1)] rounded-lg p-2 border border-cyan-900/40">
               <p className="text-gray-400">Betweenness</p>
-              <p className="font-semibold text-gray-700">
+              <p className="font-semibold text-slate-300">
                 {selected.betweenness_centrality.toFixed(4)}
               </p>
             </div>
-            <div className="bg-white rounded-lg p-2 border border-gray-200">
+            <div className="bg-[#0b1120] border border-cyan-900/30 shadow-[0_0_15px_rgba(8,145,178,0.1)] rounded-lg p-2 border border-cyan-900/40">
               <p className="text-gray-400">PageRank</p>
-              <p className="font-semibold text-gray-700">
+              <p className="font-semibold text-slate-300">
                 {selected.pagerank.toFixed(4)}
               </p>
             </div>
-            <div className="bg-white rounded-lg p-2 border border-gray-200">
+            <div className="bg-[#0b1120] border border-cyan-900/30 shadow-[0_0_15px_rgba(8,145,178,0.1)] rounded-lg p-2 border border-cyan-900/40">
               <p className="text-gray-400">In / Out</p>
-              <p className="font-semibold text-gray-700">
+              <p className="font-semibold text-slate-300">
                 {selected.in_degree} / {selected.out_degree}
               </p>
             </div>
-            <div className="bg-white rounded-lg p-2 border border-gray-200">
+            <div className="bg-[#0b1120] border border-cyan-900/30 shadow-[0_0_15px_rgba(8,145,178,0.1)] rounded-lg p-2 border border-cyan-900/40">
               <p className="text-gray-400">Community</p>
-              <p className="font-semibold text-gray-700">
+              <p className="font-semibold text-slate-300">
                 {selected.community_id}
               </p>
             </div>

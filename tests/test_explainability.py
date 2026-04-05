@@ -1,5 +1,5 @@
 """
-FinSentry - Explainability Unit Tests
+Shield Matrix - Explainability Unit Tests
 =========================================
 
 Tests covering:
@@ -14,7 +14,7 @@ external data required.
 
 Run::
 
-    cd /path/to/FinSentry
+    cd /path/to/Shield Matrix
     python -m pytest tests/test_explainability.py -v
 """
 
@@ -36,8 +36,8 @@ if str(_PROJECT_ROOT) not in sys.path:
 
 from explainability.explainer import FraudExplainer
 from explainability.models import Explanation, FeatureContribution
-from fraud_detection.detector import FraudDetector
-from fraud_detection.features import FEATURE_NAMES
+from anomaly_engine.detector import FraudDetector
+from anomaly_engine.features import FEATURE_NAMES
 from ingestion.schema import NormalizedTransaction
 
 
@@ -275,7 +275,7 @@ class TestExplainTransaction:
         sample_transaction: NormalizedTransaction,
     ):
         """SHAP additivity: sum of contributions ≈ fraud_probability - base_value."""
-        from fraud_detection.features import build_feature_matrix
+        from anomaly_engine.features import build_feature_matrix
 
         explanation = explainer.explain_transaction(sample_transaction)
         contrib_sum = sum(

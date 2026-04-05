@@ -1,5 +1,5 @@
 """
-FinSentry - Graph Builder
+Shield Matrix - Graph Builder
 ==============================
 
 Constructs a directed financial transaction graph using NetworkX.

@@ -1,5 +1,5 @@
 """
-FinSentry - Compliance Validator Unit Tests
+Shield Matrix - Compliance Validator Unit Tests
 ================================================
 
 Tests covering:
@@ -14,7 +14,7 @@ data required.
 
 Run::
 
-    cd /path/to/FinSentry
+    cd /path/to/Shield Matrix
     python -m pytest tests/test_compliance_validator.py -v
 """
 
@@ -47,7 +47,7 @@ from compliance_validator.rules import (
     get_all_rules,
 )
 from compliance_validator.validator import ComplianceValidator
-from sar_generator.models import SARReport
+from incident_reporter.models import SARReport
 
 
 # ---------------------------------------------------------------------------
@@ -56,13 +56,13 @@ from sar_generator.models import SARReport
 
 
 def _make_valid_report(
-    report_id: str = "SAR-001",
-    case_id: str = "CASE-001",
+    report_id: str = "FIR-001",
+    dossier_id: str = "CASE-001",
 ) -> SARReport:
-    """Create a fully populated, valid SAR report."""
+    """Create a fully populated, valid FIR report."""
     return SARReport(
         report_id=report_id,
-        case_id=case_id,
+        dossier_id=dossier_id,
         subject_entity="ENT-SUSPECT-001",
         suspicious_activity_description=(
             "The subject entity conducted multiple large wire transfers "
@@ -83,7 +83,7 @@ def _make_valid_report(
             "patterns, and high-risk jurisdiction involvement."
         ),
         recommended_action=(
-            "File SAR with FinCEN and escalate to the BSA Officer for "
+            "File FIR with FinCEN and escalate to the BSA Officer for "
             "immediate review."
         ),
         entities_involved=["ENT-SUSPECT-001", "ENT-R002", "ENT-R003"],
@@ -96,8 +96,8 @@ def _make_valid_report(
 def _make_minimal_report() -> SARReport:
     """Create a report with only required Pydantic defaults (mostly empty)."""
     return SARReport(
-        report_id="SAR-EMPTY",
-        case_id="CASE-EMPTY",
+        report_id="FIR-EMPTY",
+        dossier_id="CASE-EMPTY",
         subject_entity="",
     )
 
@@ -133,14 +133,14 @@ class TestValidationResultModel:
     """Tests for the ValidationResult Pydantic model."""
 
     def test_default_values(self):
-        r = ValidationResult(report_id="SAR-001")
+        r = ValidationResult(report_id="FIR-001")
         assert r.is_valid is True
         assert r.violations == []
         assert r.rules_checked == 0
 
     def test_error_count_property(self):
         r = ValidationResult(
-            report_id="SAR-001",
+            report_id="FIR-001",
             violations=[
                 RuleViolation(rule_name="A", severity=Severity.ERROR, message="x"),
                 RuleViolation(rule_name="B", severity=Severity.WARNING, message="y"),
@@ -151,7 +151,7 @@ class TestValidationResultModel:
 
     def test_warning_count_property(self):
         r = ValidationResult(
-            report_id="SAR-001",
+            report_id="FIR-001",
             violations=[
                 RuleViolation(rule_name="A", severity=Severity.WARNING, message="x"),
                 RuleViolation(rule_name="B", severity=Severity.WARNING, message="y"),
@@ -160,7 +160,7 @@ class TestValidationResultModel:
         assert r.warning_count == 2
 
     def test_validated_at_auto_set(self):
-        r = ValidationResult(report_id="SAR-001")
+        r = ValidationResult(report_id="FIR-001")
         assert r.validated_at is not None
         assert r.validated_at.tzinfo is not None
 
@@ -368,8 +368,8 @@ class TestComplianceValidator:
 
     def test_report_id_propagated(self):
         validator = ComplianceValidator()
-        result = validator.validate(_make_valid_report("SAR-UNIQUE"))
-        assert result.report_id == "SAR-UNIQUE"
+        result = validator.validate(_make_valid_report("FIR-UNIQUE"))
+        assert result.report_id == "FIR-UNIQUE"
 
     def test_rules_checked_count(self):
         validator = ComplianceValidator()
@@ -384,9 +384,9 @@ class TestComplianceValidator:
     def test_batch_validation(self):
         validator = ComplianceValidator()
         reports = [
-            _make_valid_report(report_id="SAR-A"),
+            _make_valid_report(report_id="FIR-A"),
             _make_minimal_report(),
-            _make_valid_report(report_id="SAR-B"),
+            _make_valid_report(report_id="FIR-B"),
         ]
         results = validator.validate_batch(reports)
         assert len(results) == 3

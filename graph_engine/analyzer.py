@@ -1,5 +1,5 @@
 """
-FinSentry - Graph Analyzer
+Shield Matrix - Graph Analyzer
 ================================
 
 Performs graph intelligence analysis on the financial transaction network.

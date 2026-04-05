@@ -1,9 +1,9 @@
 """
-FinSentry - Compliance Validation Rules
+Shield Matrix - Compliance Validation Rules
 ============================================
 
-Rule-based validation engine for SAR reports.  Each rule is a callable
-class that inspects a :class:`~sar_generator.models.SARReport` and
+Rule-based validation engine for FIR reports.  Each rule is a callable
+class that inspects a :class:`~incident_reporter.models.SARReport` and
 returns a list of :class:`~compliance_validator.models.RuleViolation`
 objects (empty list if the report passes the rule).
 
@@ -34,7 +34,7 @@ from abc import ABC, abstractmethod
 from typing import Sequence
 
 from compliance_validator.models import RuleViolation, Severity
-from sar_generator.models import SARReport
+from incident_reporter.models import SARReport
 
 
 # ---------------------------------------------------------------------------
@@ -64,9 +64,9 @@ class ValidationRule(ABC):
 
 
 class RequiredFieldRule(ValidationRule):
-    """Ensures mandatory SAR fields are non-empty.
+    """Ensures mandatory FIR fields are non-empty.
 
-    Checks that ``report_id``, ``case_id``, ``subject_entity``,
+    Checks that ``report_id``, ``dossier_id``, ``subject_entity``,
     ``suspicious_activity_description``, ``transaction_summary``,
     and ``risk_assessment`` are populated.
     """
@@ -76,7 +76,7 @@ class RequiredFieldRule(ValidationRule):
     #: Fields that must have a non-empty string value.
     REQUIRED_FIELDS: list[str] = [
         "report_id",
-        "case_id",
+        "dossier_id",
         "subject_entity",
         "suspicious_activity_description",
         "transaction_summary",
@@ -100,7 +100,7 @@ class RequiredFieldRule(ValidationRule):
 
 
 class TransactionReferenceRule(ValidationRule):
-    """Validates that the SAR report references transactions.
+    """Validates that the FIR report references transactions.
 
     Checks that ``transaction_summary`` is non-empty and that
     ``total_amount`` is greater than zero.
@@ -137,7 +137,7 @@ class TransactionReferenceRule(ValidationRule):
 
 
 class EntityReferenceRule(ValidationRule):
-    """Validates entity references in the SAR report.
+    """Validates entity references in the FIR report.
 
     Checks that ``subject_entity`` is populated and that
     ``entities_involved`` includes at least one entity.
@@ -173,7 +173,7 @@ class EntityReferenceRule(ValidationRule):
 class NarrativeLengthRule(ValidationRule):
     """Checks that narrative sections meet minimum length requirements.
 
-    FinCEN guidance recommends that SAR narratives be sufficiently
+    FinCEN guidance recommends that FIR narratives be sufficiently
     detailed.  This rule applies a configurable minimum word count to
     ``suspicious_activity_description`` and ``evidence_summary``.
 
@@ -226,7 +226,7 @@ class NarrativeLengthRule(ValidationRule):
 
 
 class ReportStructureRule(ValidationRule):
-    """Validates overall SAR report structural integrity.
+    """Validates overall FIR report structural integrity.
 
     Checks that:
     - ``risk_score`` is within the valid [0, 1] range.

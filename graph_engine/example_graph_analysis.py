@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-FinSentry - Example Graph Analysis Script
+Shield Matrix - Example Graph Analysis Script
 ===============================================
 
 Demonstrates the end-to-end graph intelligence pipeline:
@@ -14,7 +14,7 @@ Demonstrates the end-to-end graph intelligence pipeline:
 
 Usage::
 
-    cd d:\\FinSentry
+    cd d:\\Shield Matrix
     python graph_engine/example_graph_analysis.py
 """
 
@@ -31,7 +31,7 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from utils.project_path import PROJECT_ROOT  # noqa: E402
-from fraud_detection.detector import FraudDetector  # noqa: E402
+from anomaly_engine.detector import FraudDetector  # noqa: E402
 from graph_engine.builder import GraphBuilder  # noqa: E402
 from graph_engine.analyzer import GraphAnalyzer  # noqa: E402
 from ingestion.loader import TransactionLoader  # noqa: E402
@@ -48,7 +48,7 @@ def main() -> None:
         sys.exit(1)
 
     print("=" * 70)
-    print("  FinSentry - Graph Intelligence Engine Example")
+    print("  Shield Matrix - Graph Intelligence Engine Example")
     print("=" * 70)
     print()
 

@@ -1,5 +1,5 @@
 """
-FinSentry - Ingestion Unit Tests
+Shield Matrix - Ingestion Unit Tests
 ====================================
 
 Tests for the transaction ingestion pipeline covering:
@@ -15,7 +15,7 @@ PostgreSQL instance is required to run the suite.
 
 Run::
 
-    cd d:\\FinSentry
+    cd d:\\Shield Matrix
     python -m pytest tests/test_ingestion.py -v
 """
 

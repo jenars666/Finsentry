@@ -1,5 +1,5 @@
 """
-FinSentry - Feature Engineering
+Shield Matrix - Feature Engineering
 ====================================
 
 Extracts numerical features from normalised transactions and builds
@@ -23,7 +23,7 @@ Feature                            Description
 
 Usage::
 
-    from fraud_detection.features import build_feature_matrix
+    from anomaly_engine.features import build_feature_matrix
     from ingestion.schema import NormalizedTransaction
 
     matrix, feature_names = build_feature_matrix(transactions)
@@ -39,7 +39,7 @@ import numpy as np
 from ingestion.schema import NormalizedTransaction
 from utils.logging import get_logger
 
-logger = get_logger("fraud_detection.features")
+logger = get_logger("anomaly_engine.features")
 
 # ---------------------------------------------------------------------------
 # Country risk scoring

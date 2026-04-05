@@ -1,5 +1,5 @@
 """
-FinSentry - Graph Intelligence Engine
+Shield Matrix - Graph Intelligence Engine
 ==========================================
 
 Graph-based analysis of financial transaction networks for detecting

@@ -1,9 +1,9 @@
 """
-FinSentry - Investigation Orchestrator
+Shield Matrix - Investigation Orchestrator
 ============================================
 
-High-level orchestrator that runs the entire FinSentry investigation
-pipeline end-to-end — from raw transactions through to validated SAR
+High-level orchestrator that runs the entire Shield Matrix investigation
+pipeline end-to-end — from raw transactions through to validated FIR
 reports.
 
 Pipeline Stages
@@ -12,8 +12,8 @@ Pipeline Stages
 2. **Explainability** — Generate SHAP explanations for high-risk transactions.
 3. **Graph Building** — Construct the transaction network.
 4. **Graph Analysis** — Centrality, communities, cycles, entity risk scores.
-5. **Case Building** — Aggregate suspicious activity into investigation cases.
-6. **SAR Generation** — Generate Suspicious Activity Reports for each case.
+5. **Case Building** — Aggregate suspicious activity into investigation dossiers.
+6. **FIR Generation** — Generate Fraud Incident Records for each case.
 7. **Compliance Validation** — Validate SARs against regulatory rules.
 
 Usage::
@@ -30,24 +30,24 @@ from typing import Optional, Sequence
 
 from agents.models import InvestigationResult
 from aml_patterns.detector import AMLPatternDetector
-from case_builder.builder import CaseBuilder
+from dossier_manager.builder import CaseBuilder
 from compliance_validator.validator import ComplianceValidator
 from explainability.explainer import FraudExplainer
 from explainability.risk_explainer import RiskExplainer
-from fraud_detection.detector import FraudDetector
-from fraud_detection.models import DetectionResult
+from anomaly_engine.detector import FraudDetector
+from anomaly_engine.models import DetectionResult
 from graph_engine.analyzer import GraphAnalyzer
 from graph_engine.builder import GraphBuilder
 from ingestion.schema import NormalizedTransaction
 from investigation_narrative.generator import NarrativeGenerator
-from sar_generator.generator import SARGenerator
+from incident_reporter.generator import SARGenerator
 from utils.logging import get_logger
 
 logger = get_logger("agents.orchestrator")
 
 
 class InvestigationOrchestrator:
-    """Orchestrates the complete FinSentry investigation pipeline.
+    """Orchestrates the complete Shield Matrix investigation pipeline.
 
     Coordinates all pipeline stages and returns a unified
     :class:`InvestigationResult` containing outputs from every stage.
@@ -62,7 +62,7 @@ class InvestigationOrchestrator:
     6. Risk Explanation
     7. Case Building
     8. Investigation Narratives
-    9. SAR Generation
+    9. FIR Generation
     10. Compliance Validation
 
     Args:
@@ -187,15 +187,15 @@ class InvestigationOrchestrator:
 
         # ── Stage 7: Case Building ────────────────────────────────────
         logger.info("Stage 7/10: Case Building (threshold=%.2f)", self.fraud_threshold)
-        case_builder = CaseBuilder(fraud_threshold=self.fraud_threshold)
-        cases = case_builder.build_cases(
+        dossier_manager = CaseBuilder(fraud_threshold=self.fraud_threshold)
+        cases = dossier_manager.build_cases(
             transactions=txn_list,
             fraud_results=fraud_results,
             entity_risk_scores=entity_risk_scores,
             graph=graph,
         )
         result.cases = cases
-        logger.info("Generated %d investigation cases", len(cases))
+        logger.info("Generated %d investigation dossiers", len(cases))
 
         # ── Stage 8: Investigation Narratives ─────────────────────────
         logger.info("Stage 8/10: Investigation Narratives")
@@ -209,15 +209,15 @@ class InvestigationOrchestrator:
         else:
             logger.info("No cases — skipping narrative generation")
 
-        # ── Stage 9: SAR Generation ───────────────────────────────────
-        logger.info("Stage 9/10: SAR Generation")
+        # ── Stage 9: FIR Generation ───────────────────────────────────
+        logger.info("Stage 9/10: FIR Generation")
         if cases:
             sar_gen = SARGenerator(graph, analyzer)
             reports = sar_gen.generate_multiple(cases, txn_list, fraud_results)
             result.sar_reports = reports
-            logger.info("Generated %d SAR reports", len(reports))
+            logger.info("Generated %d FIR reports", len(reports))
         else:
-            logger.info("No cases — skipping SAR generation")
+            logger.info("No cases — skipping FIR generation")
 
         # ── Stage 10: Compliance Validation ───────────────────────────
         logger.info("Stage 10/10: Compliance Validation")
@@ -232,7 +232,7 @@ class InvestigationOrchestrator:
                 len(validations),
             )
         else:
-            logger.info("No SAR reports — skipping validation")
+            logger.info("No FIR reports — skipping validation")
 
         logger.info(
             "Investigation complete: %d txns → %d patterns → %d cases → %d SARs",

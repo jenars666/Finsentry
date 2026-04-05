@@ -1,5 +1,5 @@
 """
-FinSentry - Upgrade Feature Tests
+Shield Matrix - Upgrade Feature Tests
 ======================================
 
 Tests for Phase-4 improvements:
@@ -12,7 +12,7 @@ Tests for Phase-4 improvements:
 
 Run::
 
-    cd d:\\FinSentry
+    cd d:\\Shield Matrix
     python -m pytest tests/test_upgrades.py -v
 """
 
@@ -32,7 +32,7 @@ _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
-from case_builder.models import Case, RiskIndicator
+from dossier_manager.models import Case, RiskIndicator
 from graph_engine.analyzer import GraphAnalyzer
 from graph_engine.models import EntityRiskScore
 from investigation_narrative.generator import NarrativeGenerator, InvestigationNarrative
@@ -51,7 +51,7 @@ def _make_case(
     indicators: list[RiskIndicator] | None = None,
 ) -> Case:
     return Case(
-        case_id="CASE-001",
+        dossier_id="CASE-001",
         primary_entity=primary,
         related_entities=["E002", "E003"] if related is None else related,
         transactions=["T1", "T2", "T3"] if transactions is None else transactions,
@@ -511,23 +511,23 @@ class TestGraphSchemaUpgrade:
 
 
 # ===================================================================
-# SAR Persistence schemas
+# FIR Persistence schemas
 # ===================================================================
 
 class TestSARPersistenceSchemas:
-    """Verify SAR list/detail schemas."""
+    """Verify FIR list/detail schemas."""
 
     def test_sar_list_schema(self):
         from api.schemas import SARListItem, SARListResponse
 
         item = SARListItem(
-            report_id="SAR-001",
-            case_id="CASE-001",
+            report_id="FIR-001",
+            dossier_id="CASE-001",
             subject_entity="ENT-7001",
             report_date="2025-03-01T00:00:00",
             risk_score=0.85,
         )
-        assert item.report_id == "SAR-001"
+        assert item.report_id == "FIR-001"
 
         resp = SARListResponse(total=1, reports=[item])
         assert resp.total == 1

@@ -1,11 +1,11 @@
 """
-FinSentry - SAR Generator Unit Tests
+Shield Matrix - FIR Generator Unit Tests
 ==========================================
 
 Tests covering:
 
 * SARReport model structure and validation
-* SAR template rendering
+* FIR template rendering
 * ContextBuilder output
 * SARGenerator end-to-end pipeline
 
@@ -13,7 +13,7 @@ All tests use synthetic data -- no database or external services required.
 
 Run::
 
-    cd d:\\FinSentry
+    cd d:\\Shield Matrix
     python -m pytest tests/test_sar_generator.py -v
 """
 
@@ -34,16 +34,16 @@ _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
-from case_builder.models import Case, Evidence, RiskIndicator
-from fraud_detection.models import DetectionResult, FraudScore, RiskLevel
+from dossier_manager.models import Case, Evidence, RiskIndicator
+from anomaly_engine.models import DetectionResult, FraudScore, RiskLevel
 from graph_engine.analyzer import GraphAnalyzer
 from graph_engine.models import EntityRiskScore, NodeMetrics, CommunityResult, PathResult
 from graph_rag.context_builder import ContextBuilder, InvestigationContext
 from graph_rag.retriever import GraphRetriever, RetrievedContext
 from ingestion.schema import NormalizedTransaction
-from sar_generator.models import SARReport
-from sar_generator import templates
-from sar_generator.generator import SARGenerator
+from incident_reporter.models import SARReport
+from incident_reporter import templates
+from incident_reporter.generator import SARGenerator
 
 
 # ---------------------------------------------------------------------------
@@ -88,7 +88,7 @@ def _make_case(
     fraud_scores = {tid: 0.6 + (i * 0.05) for i, tid in enumerate(txn_ids)}
 
     return Case(
-        case_id="CASE-TEST001",
+        dossier_id="CASE-TEST001",
         primary_entity="ENT-A",
         related_entities=["ENT-B", "ENT-C"],
         transactions=txn_ids,
@@ -171,19 +171,19 @@ class TestSARReportModel:
     def test_basic_creation(self):
         """Should create a valid SARReport with required fields."""
         report = SARReport(
-            report_id="SAR-001",
-            case_id="CASE-001",
+            report_id="FIR-001",
+            dossier_id="CASE-001",
             subject_entity="ENT-A",
         )
-        assert report.report_id == "SAR-001"
-        assert report.case_id == "CASE-001"
+        assert report.report_id == "FIR-001"
+        assert report.dossier_id == "CASE-001"
         assert report.subject_entity == "ENT-A"
 
     def test_default_values(self):
         """Should have sensible defaults for optional fields."""
         report = SARReport(
-            report_id="SAR-002",
-            case_id="CASE-002",
+            report_id="FIR-002",
+            dossier_id="CASE-002",
             subject_entity="ENT-B",
         )
         assert report.total_amount == 0.0
@@ -194,14 +194,14 @@ class TestSARReportModel:
     def test_full_creation(self):
         """Should create a fully populated SARReport."""
         report = SARReport(
-            report_id="SAR-003",
-            case_id="CASE-003",
+            report_id="FIR-003",
+            dossier_id="CASE-003",
             subject_entity="ENT-C",
             suspicious_activity_description="Test activity",
             transaction_summary="5 suspicious transactions",
             evidence_summary="Supporting evidence here",
             risk_assessment="HIGH risk",
-            recommended_action="File SAR immediately",
+            recommended_action="File FIR immediately",
             entities_involved=["ENT-C", "ENT-D"],
             jurisdictions=["US", "KY"],
             total_amount=75000.0,
@@ -214,8 +214,8 @@ class TestSARReportModel:
     def test_report_date_auto(self):
         """Report date should be auto-populated."""
         report = SARReport(
-            report_id="SAR-004",
-            case_id="CASE-004",
+            report_id="FIR-004",
+            dossier_id="CASE-004",
             subject_entity="ENT-D",
         )
         assert report.report_date is not None
@@ -228,7 +228,7 @@ class TestSARReportModel:
 
 
 class TestSARTemplates:
-    """Tests for SAR template rendering functions."""
+    """Tests for FIR template rendering functions."""
 
     @pytest.fixture()
     def case(self) -> Case:
@@ -276,9 +276,9 @@ class TestSARTemplates:
         assert "LOW" in text
 
     def test_recommended_action_high_risk(self, context, case):
-        """High-risk cases should recommend filing SAR."""
+        """High-risk cases should recommend filing FIR."""
         text = templates.recommended_action(context, case)
-        assert "File SAR" in text or "FinCEN" in text
+        assert "File FIR" in text or "FinCEN" in text
 
     def test_recommended_action_low_risk(self, context):
         """Low-risk cases should recommend standard monitoring."""
@@ -304,7 +304,7 @@ class TestContextBuilder:
     def test_build_context_returns_all_sections(self):
         """Should populate all sections."""
         retrieved = RetrievedContext(
-            case_id="CASE-001",
+            dossier_id="CASE-001",
             primary_entity="ENT-A",
         )
         case = _make_case()
@@ -320,11 +320,11 @@ class TestContextBuilder:
 
     def test_case_summary_contains_case_id(self):
         """Case summary should include the case ID."""
-        retrieved = RetrievedContext(case_id="CASE-X", primary_entity="ENT-X")
+        retrieved = RetrievedContext(dossier_id="CASE-X", primary_entity="ENT-X")
         case = _make_case()
         builder = ContextBuilder()
         ctx = builder.build_context(retrieved, case)
-        assert case.case_id in ctx.case_summary
+        assert case.dossier_id in ctx.case_summary
 
 
 # ===========================================================================
@@ -357,7 +357,7 @@ class TestGraphRetriever:
         retriever, case, txns, _ = setup
         ctx = retriever.retrieve(case, txns)
         assert isinstance(ctx, RetrievedContext)
-        assert ctx.case_id == case.case_id
+        assert ctx.dossier_id == case.dossier_id
         assert ctx.primary_entity == case.primary_entity
 
     def test_retrieve_graph_metrics(self, setup):
@@ -398,7 +398,7 @@ class TestSARGenerator:
         report = gen.generate_sar(case, txns)
 
         assert isinstance(report, SARReport)
-        assert report.case_id == case.case_id
+        assert report.dossier_id == case.dossier_id
         assert report.subject_entity == case.primary_entity
         assert report.risk_score == case.risk_score
 
@@ -424,14 +424,14 @@ class TestSARGenerator:
         """Should generate multiple reports."""
         gen, case, txns = pipeline
         case2 = _make_case(risk_score=0.5)
-        case2.case_id = "CASE-TEST002"
+        case2.dossier_id = "CASE-TEST002"
         reports = gen.generate_multiple([case, case2], txns)
 
         assert len(reports) == 2
-        assert reports[0].case_id != reports[1].case_id
+        assert reports[0].dossier_id != reports[1].dossier_id
 
     def test_report_id_format(self, pipeline):
-        """Report ID should start with SAR-."""
+        """Report ID should start with FIR-."""
         gen, case, txns = pipeline
         report = gen.generate_sar(case, txns)
-        assert report.report_id.startswith("SAR-")
+        assert report.report_id.startswith("FIR-")

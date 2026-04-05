@@ -1,9 +1,9 @@
 """
-FinSentry - Investigation Case Builder
+Shield Matrix - Investigation Dossier Manager
 ============================================
 
 Aggregates suspicious transactions, graph intelligence insights, and
-fraud scores into structured investigation cases.
+fraud scores into structured investigation dossiers.
 
 The builder converts raw detection outputs into investigator-ready cases
 by:
@@ -17,7 +17,7 @@ by:
 
 Usage::
 
-    from case_builder.builder import CaseBuilder
+    from dossier_manager.builder import CaseBuilder
 
     builder = CaseBuilder()
     cases = builder.build_cases(transactions, fraud_results, entity_risk_scores)
@@ -32,13 +32,13 @@ from typing import Optional, Sequence
 
 import networkx as nx
 
-from case_builder.models import Case, Evidence, RiskIndicator
-from fraud_detection.models import DetectionResult
+from dossier_manager.models import Case, Evidence, RiskIndicator
+from anomaly_engine.models import DetectionResult
 from graph_engine.models import EntityRiskScore
 from ingestion.schema import NormalizedTransaction
 from utils.logging import get_logger
 
-logger = get_logger("case_builder.builder")
+logger = get_logger("dossier_manager.builder")
 
 # ---------------------------------------------------------------------------
 # Thresholds
@@ -49,7 +49,7 @@ _CRITICAL_FRAUD_THRESHOLD = 0.8
 
 
 class CaseBuilder:
-    """Builds structured investigation cases from detection outputs.
+    """Builds structured investigation dossiers from detection outputs.
 
     Groups high-risk transactions and entities into actionable cases
     with supporting evidence and composite risk scores.
@@ -80,7 +80,7 @@ class CaseBuilder:
         entity_risk_scores: Optional[Sequence[EntityRiskScore]] = None,
         graph: Optional[nx.DiGraph] = None,
     ) -> list[Case]:
-        """Build investigation cases from detection outputs.
+        """Build investigation dossiers from detection outputs.
 
         Args:
             transactions:       Normalised transactions.
@@ -166,7 +166,7 @@ class CaseBuilder:
             )
 
             case = Case(
-                case_id=f"CASE-{uuid.uuid4().hex[:8].upper()}",
+                dossier_id=f"CASE-{uuid.uuid4().hex[:8].upper()}",
                 primary_entity=primary_entity,
                 related_entities=sorted(related),
                 transactions=case_txn_ids,
@@ -182,7 +182,7 @@ class CaseBuilder:
         # Sort by risk descending
         cases.sort(key=lambda c: c.risk_score, reverse=True)
 
-        logger.info("Built %d investigation cases", len(cases))
+        logger.info("Built %d investigation dossiers", len(cases))
         return cases
 
     # ------------------------------------------------------------------

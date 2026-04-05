@@ -1,20 +1,20 @@
 #!/usr/bin/env python
 """
-FinSentry - Example Case Building Script
+Shield Matrix - Example Case Building Script
 ==============================================
 
-Demonstrates the end-to-end investigation case building pipeline:
+Demonstrates the end-to-end investigation dossier building pipeline:
 
 1. Load and normalise transactions from the sample CSV.
 2. Train the FraudDetector and score every transaction.
 3. Build a transaction graph and compute entity risk scores.
-4. Build investigation cases from all detection outputs.
+4. Build investigation dossiers from all detection outputs.
 5. Print the highest-risk cases with evidence and risk indicators.
 
 Usage::
 
-    cd d:\\FinSentry
-    python case_builder/example_case_building.py
+    cd d:\\Shield Matrix
+    python dossier_manager/example_case_building.py
 """
 
 from __future__ import annotations
@@ -30,25 +30,25 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from utils.project_path import PROJECT_ROOT  # noqa: E402
-from case_builder.builder import CaseBuilder  # noqa: E402
-from fraud_detection.detector import FraudDetector  # noqa: E402
+from dossier_manager.builder import CaseBuilder  # noqa: E402
+from anomaly_engine.detector import FraudDetector  # noqa: E402
 from graph_engine.builder import GraphBuilder  # noqa: E402
 from graph_engine.analyzer import GraphAnalyzer  # noqa: E402
 from ingestion.loader import TransactionLoader  # noqa: E402
 from utils.logging import get_logger  # noqa: E402
 
-logger = get_logger("case_builder.example")
+logger = get_logger("dossier_manager.example")
 
 
 def main() -> None:
-    """Run the example investigation case building pipeline."""
+    """Run the example investigation dossier building pipeline."""
     data_file = _PROJECT_ROOT / "data" / "sample_transactions.csv"
     if not data_file.exists():
         print(f"ERROR: Sample dataset not found at {data_file}")
         sys.exit(1)
 
     print("=" * 70)
-    print("  FinSentry - Investigation Case Builder Example")
+    print("  Shield Matrix - Investigation Dossier Manager Example")
     print("=" * 70)
     print()
 
@@ -84,22 +84,22 @@ def main() -> None:
     print(f"  Computed risk scores for {len(entity_risk_scores)} entities")
     print()
 
-    # -- 4. Build investigation cases ----------------------------------------
-    print("  Building investigation cases...")
-    case_builder = CaseBuilder(fraud_threshold=0.5, high_value_threshold=10_000.0)
-    cases = case_builder.build_cases(
+    # -- 4. Build investigation dossiers ----------------------------------------
+    print("  Building investigation dossiers...")
+    dossier_manager = CaseBuilder(fraud_threshold=0.5, high_value_threshold=10_000.0)
+    cases = dossier_manager.build_cases(
         transactions=transactions,
         fraud_results=fraud_results,
         entity_risk_scores=entity_risk_scores,
         graph=graph,
     )
-    print(f"  Built {len(cases)} investigation case(s)")
+    print(f"  Built {len(cases)} investigation dossier(s)")
     print()
 
     # -- 5. Print case summaries ---------------------------------------------
     for i, case in enumerate(cases, start=1):
         print(f"  {'-' * 64}")
-        print(f"  Case {i}: {case.case_id}")
+        print(f"  Case {i}: {case.dossier_id}")
         print(f"  {'-' * 64}")
         print(f"    Primary Entity   : {case.primary_entity}")
         print(f"    Related Entities : {len(case.related_entities)}")

@@ -1,4 +1,4 @@
-# FinSentry AI — Python Dependencies
+# Shield Matrix AI — Python Dependencies
 # ====================================
 # Install: pip install -r requirements.txt
 

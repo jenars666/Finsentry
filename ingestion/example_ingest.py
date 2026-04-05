@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-FinSentry - Example Ingestion Script
+Shield Matrix - Example Ingestion Script
 =========================================
 
 Demonstrates the end-to-end ingestion pipeline:
@@ -13,7 +13,7 @@ Demonstrates the end-to-end ingestion pipeline:
 
 Usage::
 
-    cd d:\\FinSentry
+    cd d:\\Shield Matrix
     python ingestion/example_ingest.py
 
 .. note::
@@ -55,7 +55,7 @@ def main() -> None:
         sys.exit(1)
 
     print("=" * 65)
-    print("  FinSentry - Example Transaction Ingestion")
+    print("  Shield Matrix - Example Transaction Ingestion")
     print("=" * 65)
     print()
 

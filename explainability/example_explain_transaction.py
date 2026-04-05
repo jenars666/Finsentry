@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-FinSentry - Example Explainability Script
+Shield Matrix - Example Explainability Script
 =============================================
 
 Demonstrates the end-to-end explainability pipeline:
@@ -13,7 +13,7 @@ Demonstrates the end-to-end explainability pipeline:
 
 Usage::
 
-    cd /path/to/FinSentry
+    cd /path/to/Shield Matrix
     python explainability/example_explain_transaction.py
 """
 
@@ -30,8 +30,8 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from explainability.explainer import FraudExplainer  # noqa: E402
-from fraud_detection.detector import FraudDetector  # noqa: E402
-from fraud_detection.models import RiskLevel  # noqa: E402
+from anomaly_engine.detector import FraudDetector  # noqa: E402
+from anomaly_engine.models import RiskLevel  # noqa: E402
 from ingestion.loader import TransactionLoader  # noqa: E402
 from utils.logging import get_logger  # noqa: E402
 
@@ -46,7 +46,7 @@ def main() -> None:
         sys.exit(1)
 
     print("=" * 70)
-    print("  FinSentry - Explainability Example")
+    print("  Shield Matrix - Explainability Example")
     print("=" * 70)
     print()
 

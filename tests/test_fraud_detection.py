@@ -1,5 +1,5 @@
 """
-FinSentry - Fraud Detection Unit Tests
+Shield Matrix - Fraud Detection Unit Tests
 ==========================================
 
 Tests covering:
@@ -14,7 +14,7 @@ external data required.
 
 Run::
 
-    cd d:\\FinSentry
+    cd d:\\Shield Matrix
     python -m pytest tests/test_fraud_detection.py -v
 """
 
@@ -35,14 +35,14 @@ _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
-from fraud_detection.features import (
+from anomaly_engine.features import (
     FEATURE_NAMES,
     build_feature_matrix,
     extract_features,
     get_country_risk,
 )
-from fraud_detection.models import DetectionResult, FraudScore, RiskLevel
-from fraud_detection.detector import FraudDetector
+from anomaly_engine.models import DetectionResult, FraudScore, RiskLevel
+from anomaly_engine.detector import FraudDetector
 from ingestion.schema import NormalizedTransaction
 
 
@@ -140,7 +140,7 @@ def _make_batch(n: int = 30) -> list[NormalizedTransaction]:
 
 
 class TestFeatureExtraction:
-    """Tests for fraud_detection.features."""
+    """Tests for anomaly_engine.features."""
 
     def test_extract_features_length(self):
         """Should return one feature dict per transaction."""

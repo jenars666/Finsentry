@@ -1,5 +1,5 @@
 """
-FinSentry - AML Pattern Detection Package
+Shield Matrix - AML Pattern Detection Package
 """
 
 from aml_patterns.detector import AMLPatternDetector

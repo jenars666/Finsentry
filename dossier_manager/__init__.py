@@ -1,17 +1,17 @@
 """
-FinSentry - Investigation Case Builder Package
+Shield Matrix - Investigation Dossier Manager Package
 ====================================================
 
 Converts raw fraud alerts, graph insights, and transaction data into
-structured investigation cases ready for analyst review.
+structured investigation dossiers ready for analyst review.
 
 Modules:
     builder  -- CaseBuilder (group, expand, score, evidence).
     models   -- Pydantic output models (Case, Evidence, RiskIndicator).
 """
 
-from case_builder.models import Case, Evidence, RiskIndicator
-from case_builder.builder import CaseBuilder
+from dossier_manager.models import Case, Evidence, RiskIndicator
+from dossier_manager.builder import CaseBuilder
 
 __all__ = [
     "CaseBuilder",

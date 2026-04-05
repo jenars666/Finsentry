@@ -1,9 +1,9 @@
 """
-FinSentry - Shared Utilities Package
+Shield Matrix - Shared Utilities Package
 =======================================
 
 Provides centralized configuration management and structured logging
-used across all FinSentry modules.
+used across all Shield Matrix modules.
 
 Modules:
     config  - Environment-based configuration manager

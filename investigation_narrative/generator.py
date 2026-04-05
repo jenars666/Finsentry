@@ -1,12 +1,12 @@
 """
-FinSentry - Investigation Narrative Generator
+Shield Matrix - Investigation Narrative Generator
 ===================================================
 
 Generates human-readable investigation narratives from case data,
 transaction patterns, and graph analysis results.
 
 Produces a structured case summary text suitable for inclusion in
-SAR reports, case files, and investigator briefings.
+FIR reports, case files, and investigator briefings.
 
 Usage::
 
@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from typing import Optional, Sequence
 
-from case_builder.models import Case
+from dossier_manager.models import Case
 from ingestion.schema import NormalizedTransaction
 from utils.logging import get_logger
 
@@ -32,7 +32,7 @@ class InvestigationNarrative:
 
     def __init__(
         self,
-        case_id: str,
+        dossier_id: str,
         entity_id: str,
         summary: str,
         activity_description: str,
@@ -40,7 +40,7 @@ class InvestigationNarrative:
         jurisdictions: list[str],
         total_amount: float,
     ) -> None:
-        self.case_id = case_id
+        self.dossier_id = dossier_id
         self.entity_id = entity_id
         self.summary = summary
         self.activity_description = activity_description
@@ -67,10 +67,10 @@ class NarrativeGenerator:
         transactions: Sequence[NormalizedTransaction],
         aml_patterns: Optional[list] = None,
     ) -> InvestigationNarrative:
-        """Generate a narrative for a single investigation case.
+        """Generate a narrative for a single investigation dossier.
 
         Args:
-            case:          The investigation case.
+            case:          The investigation dossier.
             transactions:  Full transaction dataset.
             aml_patterns:  Optional detected AML patterns (PatternDetection objects).
 
@@ -110,7 +110,7 @@ class NarrativeGenerator:
         )
 
         narrative = InvestigationNarrative(
-            case_id=case.case_id,
+            dossier_id=case.dossier_id,
             entity_id=case.primary_entity,
             summary=summary,
             activity_description=activity,
@@ -121,7 +121,7 @@ class NarrativeGenerator:
 
         logger.info(
             "Generated narrative for case %s (entity %s)",
-            case.case_id, case.primary_entity,
+            case.dossier_id, case.primary_entity,
         )
         return narrative
 

@@ -1,3 +1,3 @@
 """
-FinSentry - API Services Package
+Shield Matrix - API Services Package
 """

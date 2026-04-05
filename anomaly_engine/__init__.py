@@ -1,5 +1,5 @@
 """
-FinSentry - Fraud Detection Package
+Shield Matrix - Fraud Detection Package
 =======================================
 
 Machine-learning and rule-based fraud detection for financial transactions.
@@ -10,8 +10,8 @@ Modules:
     models    -- Pydantic output models (FraudScore, DetectionResult).
 """
 
-from fraud_detection.models import DetectionResult, FraudScore, RiskLevel
-from fraud_detection.detector import FraudDetector
+from anomaly_engine.models import DetectionResult, FraudScore, RiskLevel
+from anomaly_engine.detector import FraudDetector
 
 __all__ = [
     "FraudDetector",

@@ -1,8 +1,8 @@
 """
-FinSentry - Agents Package
+Shield Matrix - Agents Package
 ================================
 
-High-level orchestration agents that coordinate the FinSentry investigation
+High-level orchestration agents that coordinate the Shield Matrix investigation
 pipeline and provide intelligent analysis capabilities.
 
 Modules:

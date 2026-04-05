@@ -1,5 +1,5 @@
 """
-FinSentry - Configuration Manager
+Shield Matrix - Configuration Manager
 =====================================
 
 Centralized configuration system that loads environment variables from a
@@ -9,7 +9,7 @@ through a single ``Settings`` dataclass instance (``settings``).
 Environment Variables:
     DATABASE_URL : str
         PostgreSQL connection string.
-        Default: ``postgresql://postgres:postgres@localhost:5432/finsentry``
+        Default: ``postgresql://postgres:postgres@localhost:5432/shieldmatrix``
     MODEL_PATH : str
         Filesystem path where trained ML model artifacts are stored.
         Default: ``models/``
@@ -63,7 +63,7 @@ class Settings:
     DATABASE_URL: str = field(
         default_factory=lambda: os.getenv(
             "DATABASE_URL",
-            "postgresql://postgres:postgres@localhost:5432/finsentry",
+            "postgresql://postgres:postgres@localhost:5432/shieldmatrix",
         )
     )
     MODEL_PATH: str = field(

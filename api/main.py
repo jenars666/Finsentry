@@ -1,5 +1,5 @@
 """
-FinSentry - FastAPI Application
+Shield Matrix - FastAPI Application
 =====================================
 
 Creates and configures the FastAPI application with CORS middleware,
@@ -20,10 +20,10 @@ from api.schemas import HealthResponse
 from api.services.pipeline import get_state
 
 app = FastAPI(
-    title="FinSentry",
+    title="Shield Matrix",
     description=(
         "Financial crime detection system exposing fraud detection, "
-        "graph intelligence, investigation case management, SAR generation, "
+        "graph intelligence, investigation dossier management, FIR generation, "
         "and compliance validation through REST endpoints."
     ),
     version="1.0.0",
@@ -59,7 +59,7 @@ def health_check() -> HealthResponse:
     state = get_state()
     return HealthResponse(
         status="ok",
-        service="FinSentry",
+        service="Shield Matrix",
         modules_loaded=9,
         transactions_loaded=len(state.transactions),
         cases_generated=len(state.cases),

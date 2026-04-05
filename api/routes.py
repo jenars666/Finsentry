@@ -1,23 +1,23 @@
 """
-FinSentry - API Routes
+Shield Matrix - API Routes
 ============================
 
-FastAPI router exposing the full FinSentry pipeline through REST endpoints.
+FastAPI router exposing the full Shield Matrix pipeline through REST endpoints.
 
 Endpoints
 ---------
 POST /ingest           Upload and normalise transactions.
 POST /detect           Run fraud detection on loaded transactions.
 POST /investigate      Run the full investigation pipeline.
-GET  /case/{case_id}   Retrieve a specific investigation case.
-POST /sar/generate     Generate a SAR report for a case.
-POST /sar/validate     Validate a SAR report against compliance rules.
+GET  /case/{dossier_id}   Retrieve a specific investigation dossier.
+POST /fir/generate     Generate a FIR report for a case.
+POST /fir/validate     Validate a FIR report against compliance rules.
 GET  /graph/{entity_id} Return graph metrics and neighbors.
 POST /pipeline/run     Run full orchestrated investigation pipeline.
-GET  /timeline/{case_id} Return timeline reconstruction for a case.
-GET  /sar/list         List all generated SAR reports.
-GET  /sar/{report_id}  Retrieve a specific SAR report.
-GET  /sar/{report_id}/download  Download SAR report as PDF.
+GET  /timeline/{dossier_id} Return timeline reconstruction for a case.
+GET  /fir/list         List all generated FIR reports.
+GET  /fir/{report_id}  Retrieve a specific FIR report.
+GET  /fir/{report_id}/download  Download FIR report as PDF.
 POST /investigation/query  Investigation Copilot.
 """
 
@@ -69,9 +69,9 @@ from api.services.pipeline import (
     run_investigation_pipeline,
     validate_sar_report,
 )
-from fraud_detection.models import RiskLevel
+from anomaly_engine.models import RiskLevel
 from ingestion.schema import NormalizedTransaction
-from sar_generator.models import SARReport
+from incident_reporter.models import SARReport
 
 router = APIRouter()
 
@@ -209,7 +209,7 @@ def investigate(request: InvestigateRequest) -> InvestigateResponse:
 
     case_outs = [
         CaseOut(
-            case_id=c.case_id,
+            dossier_id=c.dossier_id,
             primary_entity=c.primary_entity,
             related_entities=list(c.related_entities),
             transactions=list(c.transactions),
@@ -229,22 +229,22 @@ def investigate(request: InvestigateRequest) -> InvestigateResponse:
 
 
 # ---------------------------------------------------------------------------
-# GET /case/{case_id}
+# GET /case/{dossier_id}
 # ---------------------------------------------------------------------------
 
 
-@router.get("/case/{case_id}", response_model=CaseDetailResponse)
-def get_case(case_id: str) -> CaseDetailResponse:
-    """Retrieve details of a specific investigation case."""
+@router.get("/case/{dossier_id}", response_model=CaseDetailResponse)
+def get_case(dossier_id: str) -> CaseDetailResponse:
+    """Retrieve details of a specific investigation dossier."""
     state = get_state()
 
-    if case_id not in state.cases:
-        raise HTTPException(status_code=404, detail=f"Case '{case_id}' not found.")
+    if dossier_id not in state.cases:
+        raise HTTPException(status_code=404, detail=f"Case '{dossier_id}' not found.")
 
-    case = state.cases[case_id]
+    case = state.cases[dossier_id]
 
     return CaseDetailResponse(
-        case_id=case.case_id,
+        dossier_id=case.dossier_id,
         primary_entity=case.primary_entity,
         related_entities=list(case.related_entities),
         transactions=list(case.transactions),
@@ -273,15 +273,15 @@ def get_case(case_id: str) -> CaseDetailResponse:
 
 
 # ---------------------------------------------------------------------------
-# POST /sar/generate
+# POST /fir/generate
 # ---------------------------------------------------------------------------
 
 
-@router.post("/sar/generate", response_model=SARGenerateResponse)
+@router.post("/fir/generate", response_model=SARGenerateResponse)
 def generate_sar(request: SARGenerateRequest) -> SARGenerateResponse:
-    """Generate a SAR report for a specific case."""
+    """Generate a FIR report for a specific case."""
     try:
-        report = generate_sar_for_case(request.case_id)
+        report = generate_sar_for_case(request.dossier_id)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
     except Exception as exc:
@@ -290,7 +290,7 @@ def generate_sar(request: SARGenerateRequest) -> SARGenerateResponse:
     return SARGenerateResponse(
         report=SARReportOut(
             report_id=report.report_id,
-            case_id=report.case_id,
+            dossier_id=report.dossier_id,
             subject_entity=report.subject_entity,
             report_date=report.report_date.isoformat(),
             suspicious_activity_description=report.suspicious_activity_description,
@@ -307,16 +307,16 @@ def generate_sar(request: SARGenerateRequest) -> SARGenerateResponse:
 
 
 # ---------------------------------------------------------------------------
-# POST /sar/validate
+# POST /fir/validate
 # ---------------------------------------------------------------------------
 
 
-@router.post("/sar/validate", response_model=SARValidateResponse)
+@router.post("/fir/validate", response_model=SARValidateResponse)
 def validate_sar(request: SARValidateRequest) -> SARValidateResponse:
-    """Validate a SAR report against compliance rules."""
+    """Validate a FIR report against compliance rules."""
     report = SARReport(
         report_id=request.report_id,
-        case_id=request.case_id,
+        dossier_id=request.dossier_id,
         subject_entity=request.subject_entity,
         suspicious_activity_description=request.suspicious_activity_description,
         transaction_summary=request.transaction_summary,
@@ -350,19 +350,19 @@ def validate_sar(request: SARValidateRequest) -> SARValidateResponse:
 
 
 # ---------------------------------------------------------------------------
-# GET /sar/list
+# GET /fir/list
 # ---------------------------------------------------------------------------
 
 
-@router.get("/sar/list", response_model=SARListResponse)
+@router.get("/fir/list", response_model=SARListResponse)
 def list_sar_reports() -> SARListResponse:
-    """Return all generated SAR reports."""
+    """Return all generated FIR reports."""
     state = get_state()
 
     items = [
         SARListItem(
             report_id=r.report_id,
-            case_id=r.case_id,
+            dossier_id=r.dossier_id,
             subject_entity=r.subject_entity,
             report_date=r.report_date.isoformat(),
             risk_score=r.risk_score,
@@ -374,25 +374,25 @@ def list_sar_reports() -> SARListResponse:
 
 
 # ---------------------------------------------------------------------------
-# GET /sar/{report_id}
+# GET /fir/{report_id}
 # ---------------------------------------------------------------------------
 
 
-@router.get("/sar/{report_id}", response_model=SARReportOut)
+@router.get("/fir/{report_id}", response_model=SARReportOut)
 def get_sar_report(report_id: str) -> SARReportOut:
-    """Retrieve a specific SAR report by ID."""
+    """Retrieve a specific FIR report by ID."""
     state = get_state()
 
     if report_id not in state.sar_reports:
         raise HTTPException(
             status_code=404,
-            detail=f"SAR report '{report_id}' not found.",
+            detail=f"FIR report '{report_id}' not found.",
         )
 
     report = state.sar_reports[report_id]
     return SARReportOut(
         report_id=report.report_id,
-        case_id=report.case_id,
+        dossier_id=report.dossier_id,
         subject_entity=report.subject_entity,
         report_date=report.report_date.isoformat(),
         suspicious_activity_description=report.suspicious_activity_description,
@@ -408,13 +408,13 @@ def get_sar_report(report_id: str) -> SARReportOut:
 
 
 # ---------------------------------------------------------------------------
-# GET /sar/{report_id}/download
+# GET /fir/{report_id}/download
 # ---------------------------------------------------------------------------
 
 
-@router.get("/sar/{report_id}/download")
+@router.get("/fir/{report_id}/download")
 def download_sar_pdf(report_id: str):
-    """Download a SAR report as a PDF file."""
+    """Download a FIR report as a PDF file."""
     from reportlab.lib.pagesizes import letter
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.lib.units import inch
@@ -432,7 +432,7 @@ def download_sar_pdf(report_id: str):
     if report_id not in state.sar_reports:
         raise HTTPException(
             status_code=404,
-            detail=f"SAR report '{report_id}' not found.",
+            detail=f"FIR report '{report_id}' not found.",
         )
 
     report = state.sar_reports[report_id]
@@ -480,13 +480,13 @@ def download_sar_pdf(report_id: str):
     elements: list = []
 
     # Title
-    elements.append(Paragraph("Suspicious Activity Report", title_style))
+    elements.append(Paragraph("Fraud Incident Record", title_style))
     elements.append(Spacer(1, 8))
 
     # Metadata table
     meta_data = [
         ["Report ID", report.report_id],
-        ["Case ID", report.case_id],
+        ["Case ID", report.dossier_id],
         ["Subject Entity", report.subject_entity],
         ["Report Date", report.report_date.isoformat()],
         ["Risk Score", f"{report.risk_score:.2%}"],
@@ -772,7 +772,7 @@ def run_pipeline(request: PipelineRunRequest) -> PipelineRunResponse:
     state = get_state()
     state.transactions = normalized
     state.fraud_results = result.fraud_results
-    state.cases = {c.case_id: c for c in result.cases}
+    state.cases = {c.dossier_id: c for c in result.cases}
     state.sar_reports = {r.report_id: r for r in result.sar_reports}
 
     # Rebuild graph in state so /graph and /entity endpoints work
@@ -808,7 +808,7 @@ def run_pipeline(request: PipelineRunRequest) -> PipelineRunResponse:
         all_reports_valid=result.all_reports_valid,
         cases=[
             PipelineCaseOut(
-                case_id=c.case_id,
+                dossier_id=c.dossier_id,
                 primary_entity=c.primary_entity,
                 risk_score=c.risk_score,
                 transaction_count=len(c.transactions),
@@ -819,7 +819,7 @@ def run_pipeline(request: PipelineRunRequest) -> PipelineRunResponse:
         sar_reports=[
             PipelineSAROut(
                 report_id=r.report_id,
-                case_id=r.case_id,
+                dossier_id=r.dossier_id,
                 subject_entity=r.subject_entity,
                 risk_score=r.risk_score,
                 is_valid=validation_map.get(r.report_id, False),
@@ -830,24 +830,24 @@ def run_pipeline(request: PipelineRunRequest) -> PipelineRunResponse:
 
 
 # ---------------------------------------------------------------------------
-# GET /timeline/{case_id}
+# GET /timeline/{dossier_id}
 # ---------------------------------------------------------------------------
 
 
-@router.get("/timeline/{case_id}", response_model=TimelineResponse)
-def get_timeline(case_id: str) -> TimelineResponse:
+@router.get("/timeline/{dossier_id}", response_model=TimelineResponse)
+def get_timeline(dossier_id: str) -> TimelineResponse:
     """Return chronological timeline reconstruction for a case."""
     from agents.timeline import build_transaction_timeline
 
     state = get_state()
 
-    if case_id not in state.cases:
+    if dossier_id not in state.cases:
         raise HTTPException(
             status_code=404,
-            detail=f"Case '{case_id}' not found.",
+            detail=f"Case '{dossier_id}' not found.",
         )
 
-    case = state.cases[case_id]
+    case = state.cases[dossier_id]
     events = build_transaction_timeline(
         case=case,
         transactions=state.transactions,
@@ -855,7 +855,7 @@ def get_timeline(case_id: str) -> TimelineResponse:
     )
 
     return TimelineResponse(
-        case_id=case_id,
+        dossier_id=dossier_id,
         total_events=len(events),
         events=[
             TimelineEventOut(

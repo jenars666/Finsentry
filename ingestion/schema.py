@@ -1,5 +1,5 @@
 """
-FinSentry - Transaction Schema Definitions
+Shield Matrix - Transaction Schema Definitions
 ==============================================
 
 Pydantic v2 models that enforce strict validation, type coercion, and

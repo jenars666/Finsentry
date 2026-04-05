@@ -1,8 +1,8 @@
 """
-FinSentry - Transaction Timeline Reconstruction
+Shield Matrix - Transaction Timeline Reconstruction
 =====================================================
 
-Builds a chronological timeline of events from an investigation case,
+Builds a chronological timeline of events from an investigation dossier,
 reconstructing the sequence of financial activities that triggered
 suspicion.
 
@@ -26,8 +26,8 @@ from __future__ import annotations
 from typing import Optional, Sequence
 
 from agents.models import TimelineEvent
-from case_builder.models import Case
-from fraud_detection.models import DetectionResult
+from dossier_manager.models import Case
+from anomaly_engine.models import DetectionResult
 from ingestion.schema import NormalizedTransaction
 from utils.logging import get_logger
 
@@ -124,13 +124,13 @@ def build_transaction_timeline(
     transactions: Sequence[NormalizedTransaction],
     fraud_results: Optional[Sequence[DetectionResult]] = None,
 ) -> list[TimelineEvent]:
-    """Build a chronological timeline of events for an investigation case.
+    """Build a chronological timeline of events for an investigation dossier.
 
     Filters the full transaction set to only those involving case entities,
     classifies each as a specific event type, and sorts chronologically.
 
     Args:
-        case:          The investigation case to build a timeline for.
+        case:          The investigation dossier to build a timeline for.
         transactions:  Full transaction dataset.
         fraud_results: Optional fraud detection results for enrichment.
 
@@ -189,7 +189,7 @@ def build_transaction_timeline(
 
     logger.info(
         "Built timeline for case %s: %d events from %d relevant transactions",
-        case.case_id,
+        case.dossier_id,
         len(events),
         len(relevant_txns),
     )

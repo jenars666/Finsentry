@@ -1,8 +1,8 @@
 """
-FinSentry - Compliance Validator Package
+Shield Matrix - Compliance Validator Package
 =============================================
 
-Rule-based validation engine for SAR reports, ensuring regulatory
+Rule-based validation engine for FIR reports, ensuring regulatory
 compliance before filing.
 
 Modules:

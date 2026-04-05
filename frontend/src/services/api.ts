@@ -41,26 +41,26 @@ export const getCase = (caseId: string) =>
 export const getTimeline = (caseId: string) =>
   api.get<TimelineResponse>(`/timeline/${caseId}`).then((r) => r.data);
 
-/* ── SAR ────────────────────────────────────────────────── */
+/* ── FIR ────────────────────────────────────────────────── */
 
 export const generateSAR = (caseId: string) =>
   api
-    .post<SARGenerateResponse>("/sar/generate", { case_id: caseId })
+    .post<SARGenerateResponse>("/fir/generate", { dossier_id: caseId })
     .then((r) => r.data);
 
 export const validateSAR = (reportData: Record<string, unknown>) =>
   api
-    .post<SARValidateResponse>("/sar/validate", reportData)
+    .post<SARValidateResponse>("/fir/validate", reportData)
     .then((r) => r.data);
 
 export const listSARReports = () =>
-  api.get<SARListResponse>("/sar/list").then((r) => r.data);
+  api.get<SARListResponse>("/fir/list").then((r) => r.data);
 
 export const getSARReport = (reportId: string) =>
-  api.get<SARReportOut>(`/sar/${reportId}`).then((r) => r.data);
+  api.get<SARReportOut>(`/fir/${reportId}`).then((r) => r.data);
 
 export const downloadSARReport = async (reportId: string) => {
-  const response = await api.get(`/sar/${reportId}/download`, {
+  const response = await api.get(`/fir/${reportId}/download`, {
     responseType: "blob",
   });
   const url = window.URL.createObjectURL(new Blob([response.data]));

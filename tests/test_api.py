@@ -1,5 +1,5 @@
 """
-FinSentry - API Endpoint Tests
+Shield Matrix - API Endpoint Tests
 ====================================
 
 Tests covering all FastAPI endpoints using the TestClient.
@@ -10,13 +10,13 @@ Follows a sequential test flow:
 3. Detect fraud
 4. Investigate (full pipeline)
 5. Get case details
-6. Generate SAR
-7. Validate SAR
+6. Generate FIR
+7. Validate FIR
 8. Query graph entity
 
 Run::
 
-    cd /path/to/FinSentry
+    cd /path/to/Shield Matrix
     python -m pytest tests/test_api.py -v
 """
 
@@ -144,7 +144,7 @@ class TestHealthCheck:
     def test_health_response_fields(self, client: TestClient):
         data = client.get("/").json()
         assert data["status"] == "ok"
-        assert data["service"] == "FinSentry"
+        assert data["service"] == "Shield Matrix"
         assert "modules_loaded" in data
         assert "transactions_loaded" in data
 
@@ -260,19 +260,19 @@ class TestInvestigateEndpoint:
         data = client.post("/investigate", json={"fraud_threshold": 0.3}).json()
         if data["cases_generated"] > 0:
             case = data["cases"][0]
-            assert "case_id" in case
+            assert "dossier_id" in case
             assert "primary_entity" in case
             assert "risk_score" in case
             assert 0.0 <= case["risk_score"] <= 1.0
 
 
 # ===========================================================================
-# GET /case/{case_id}
+# GET /case/{dossier_id}
 # ===========================================================================
 
 
 class TestGetCaseEndpoint:
-    """Tests for the /case/{case_id} endpoint."""
+    """Tests for the /case/{dossier_id} endpoint."""
 
     def test_case_not_found(self, client: TestClient):
         resp = client.get("/case/NONEXISTENT")
@@ -283,26 +283,26 @@ class TestGetCaseEndpoint:
         client.post("/ingest", json={"transactions": txns})
         inv = client.post("/investigate", json={"fraud_threshold": 0.3}).json()
         if inv["cases_generated"] > 0:
-            case_id = inv["cases"][0]["case_id"]
-            resp = client.get(f"/case/{case_id}")
+            dossier_id = inv["cases"][0]["dossier_id"]
+            resp = client.get(f"/case/{dossier_id}")
             assert resp.status_code == 200
             data = resp.json()
-            assert data["case_id"] == case_id
+            assert data["dossier_id"] == dossier_id
             assert "risk_indicators" in data
             assert "evidence" in data
             assert "created_at" in data
 
 
 # ===========================================================================
-# POST /sar/generate
+# POST /fir/generate
 # ===========================================================================
 
 
 class TestSARGenerateEndpoint:
-    """Tests for the /sar/generate endpoint."""
+    """Tests for the /fir/generate endpoint."""
 
     def test_generate_case_not_found(self, client: TestClient):
-        resp = client.post("/sar/generate", json={"case_id": "FAKE"})
+        resp = client.post("/fir/generate", json={"dossier_id": "FAKE"})
         assert resp.status_code == 404
 
     def test_generate_sar_report(self, client: TestClient):
@@ -310,28 +310,28 @@ class TestSARGenerateEndpoint:
         client.post("/ingest", json={"transactions": txns})
         inv = client.post("/investigate", json={"fraud_threshold": 0.3}).json()
         if inv["cases_generated"] > 0:
-            case_id = inv["cases"][0]["case_id"]
-            resp = client.post("/sar/generate", json={"case_id": case_id})
+            dossier_id = inv["cases"][0]["dossier_id"]
+            resp = client.post("/fir/generate", json={"dossier_id": dossier_id})
             assert resp.status_code == 200
             data = resp.json()
             report = data["report"]
-            assert report["case_id"] == case_id
-            assert report["report_id"].startswith("SAR-")
+            assert report["dossier_id"] == dossier_id
+            assert report["report_id"].startswith("FIR-")
             assert len(report["suspicious_activity_description"]) > 0
 
 
 # ===========================================================================
-# POST /sar/validate
+# POST /fir/validate
 # ===========================================================================
 
 
 class TestSARValidateEndpoint:
-    """Tests for the /sar/validate endpoint."""
+    """Tests for the /fir/validate endpoint."""
 
     def test_validate_valid_report(self, client: TestClient):
         report = {
-            "report_id": "SAR-TEST-001",
-            "case_id": "CASE-001",
+            "report_id": "FIR-TEST-001",
+            "dossier_id": "CASE-001",
             "subject_entity": "ENT-SUSPECT",
             "suspicious_activity_description": (
                 "The subject entity conducted multiple large wire transfers "
@@ -346,13 +346,13 @@ class TestSARValidateEndpoint:
                 "entities with high centrality scores."
             ),
             "risk_assessment": "HIGH risk due to cross-border flows and layering.",
-            "recommended_action": "File SAR with FinCEN immediately.",
+            "recommended_action": "File FIR with FinCEN immediately.",
             "entities_involved": ["ENT-SUSPECT", "ENT-R001"],
             "jurisdictions": ["US", "KY"],
             "total_amount": 250000.0,
             "risk_score": 0.92,
         }
-        resp = client.post("/sar/validate", json=report)
+        resp = client.post("/fir/validate", json=report)
         assert resp.status_code == 200
         data = resp.json()
         assert data["is_valid"] is True
@@ -360,11 +360,11 @@ class TestSARValidateEndpoint:
 
     def test_validate_invalid_report(self, client: TestClient):
         report = {
-            "report_id": "SAR-EMPTY",
-            "case_id": "CASE-EMPTY",
+            "report_id": "FIR-EMPTY",
+            "dossier_id": "CASE-EMPTY",
             "subject_entity": "",
         }
-        resp = client.post("/sar/validate", json=report)
+        resp = client.post("/fir/validate", json=report)
         assert resp.status_code == 200
         data = resp.json()
         assert data["is_valid"] is False
@@ -373,14 +373,14 @@ class TestSARValidateEndpoint:
 
     def test_validate_response_structure(self, client: TestClient):
         report = {
-            "report_id": "SAR-STRUCT",
-            "case_id": "CASE-S",
+            "report_id": "FIR-STRUCT",
+            "dossier_id": "CASE-S",
             "subject_entity": "ENT-S001",
             "suspicious_activity_description": "Short.",
             "transaction_summary": "Summary.",
             "risk_assessment": "Low.",
         }
-        resp = client.post("/sar/validate", json=report)
+        resp = client.post("/fir/validate", json=report)
         data = resp.json()
         assert "rules_checked" in data
         assert data["rules_checked"] == 5
@@ -438,15 +438,15 @@ class TestGraphEntityEndpoint:
 
 
 # ===========================================================================
-# GET /sar/{report_id}/download
+# GET /fir/{report_id}/download
 # ===========================================================================
 
 
 class TestSARDownloadEndpoint:
-    """Tests for the /sar/{report_id}/download endpoint."""
+    """Tests for the /fir/{report_id}/download endpoint."""
 
     def test_download_report_not_found(self, client: TestClient):
-        resp = client.get("/sar/NONEXISTENT/download")
+        resp = client.get("/fir/NONEXISTENT/download")
         assert resp.status_code == 404
 
     def test_download_returns_pdf(self, client: TestClient):
@@ -454,11 +454,11 @@ class TestSARDownloadEndpoint:
         client.post("/ingest", json={"transactions": txns})
         inv = client.post("/investigate", json={"fraud_threshold": 0.3}).json()
         if inv["cases_generated"] > 0:
-            case_id = inv["cases"][0]["case_id"]
-            sar = client.post("/sar/generate", json={"case_id": case_id}).json()
-            report_id = sar["report"]["report_id"]
+            dossier_id = inv["cases"][0]["dossier_id"]
+            fir = client.post("/fir/generate", json={"dossier_id": dossier_id}).json()
+            report_id = fir["report"]["report_id"]
 
-            resp = client.get(f"/sar/{report_id}/download")
+            resp = client.get(f"/fir/{report_id}/download")
             assert resp.status_code == 200
             assert resp.headers["content-type"] == "application/pdf"
             assert "attachment" in resp.headers.get("content-disposition", "")
@@ -470,11 +470,11 @@ class TestSARDownloadEndpoint:
         client.post("/ingest", json={"transactions": txns})
         inv = client.post("/investigate", json={"fraud_threshold": 0.3}).json()
         if inv["cases_generated"] > 0:
-            case_id = inv["cases"][0]["case_id"]
-            sar = client.post("/sar/generate", json={"case_id": case_id}).json()
-            report_id = sar["report"]["report_id"]
+            dossier_id = inv["cases"][0]["dossier_id"]
+            fir = client.post("/fir/generate", json={"dossier_id": dossier_id}).json()
+            report_id = fir["report"]["report_id"]
 
-            resp = client.get(f"/sar/{report_id}/download")
+            resp = client.get(f"/fir/{report_id}/download")
             assert resp.status_code == 200
             # Filename in Content-Disposition must contain the report ID
             disposition = resp.headers.get("content-disposition", "")

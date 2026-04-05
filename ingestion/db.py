@@ -1,5 +1,5 @@
 """
-FinSentry - Database Layer
+Shield Matrix - Database Layer
 ==============================
 
 SQLAlchemy ORM integration for persisting financial transactions into

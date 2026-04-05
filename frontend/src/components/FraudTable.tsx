@@ -13,8 +13,8 @@ const riskColor: Record<string, string> = {
 export default function FraudTable({ results }: Props) {
   if (results.length === 0) {
     return (
-      <div className="rounded-xl border border-gray-200 bg-white p-6">
-        <h3 className="text-base font-semibold text-gray-800 mb-2">
+      <div className="rounded-xl border border-cyan-900/40 bg-[#0b1120] border border-cyan-900/30 shadow-[0_0_15px_rgba(8,145,178,0.1)] p-6">
+        <h3 className="text-base font-semibold text-slate-200 mb-2">
           Fraud Detection Results
         </h3>
         <p className="text-sm text-gray-400">No results yet. Upload transactions and run the pipeline.</p>
@@ -23,9 +23,9 @@ export default function FraudTable({ results }: Props) {
   }
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white">
-      <div className="border-b border-gray-200 px-6 py-4">
-        <h3 className="text-base font-semibold text-gray-800">
+    <div className="rounded-xl border border-cyan-900/40 bg-[#0b1120] border border-cyan-900/30 shadow-[0_0_15px_rgba(8,145,178,0.1)]">
+      <div className="border-b border-cyan-900/40 px-6 py-4">
+        <h3 className="text-base font-semibold text-slate-200">
           Fraud Detection Results
           <span className="ml-2 text-sm font-normal text-gray-400">
             ({results.length} transactions)
@@ -36,7 +36,7 @@ export default function FraudTable({ results }: Props) {
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-gray-100 bg-gray-50 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+            <tr className="border-b border-gray-100 bg-[#050b14] text-left text-xs font-medium uppercase tracking-wider text-slate-500">
               <th className="px-6 py-3">Transaction ID</th>
               <th className="px-6 py-3">Fraud Probability</th>
               <th className="px-6 py-3">Anomaly Score</th>
@@ -45,13 +45,13 @@ export default function FraudTable({ results }: Props) {
           </thead>
           <tbody className="divide-y divide-gray-100">
             {results.map((r) => (
-              <tr key={r.transaction_id} className="hover:bg-gray-50 transition-colors">
-                <td className="whitespace-nowrap px-6 py-3 font-mono text-xs text-gray-700">
+              <tr key={r.transaction_id} className="hover:bg-[#050b14] transition-colors">
+                <td className="whitespace-nowrap px-6 py-3 font-mono text-xs text-slate-300">
                   {r.transaction_id}
                 </td>
                 <td className="px-6 py-3">
                   <div className="flex items-center gap-2">
-                    <div className="h-1.5 w-20 rounded-full bg-gray-200 overflow-hidden">
+                    <div className="h-1.5 w-20 rounded-full bg-slate-800 overflow-hidden">
                       <div
                         className={`h-full rounded-full ${
                           r.fraud_score.fraud_probability >= 0.7
@@ -65,18 +65,18 @@ export default function FraudTable({ results }: Props) {
                         }}
                       />
                     </div>
-                    <span className="text-xs text-gray-600">
+                    <span className="text-xs text-slate-400">
                       {(r.fraud_score.fraud_probability * 100).toFixed(1)}%
                     </span>
                   </div>
                 </td>
-                <td className="px-6 py-3 text-xs text-gray-600">
+                <td className="px-6 py-3 text-xs text-slate-400">
                   {r.fraud_score.anomaly_score.toFixed(3)}
                 </td>
                 <td className="px-6 py-3">
                   <span
                     className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                      riskColor[r.fraud_score.risk_level] ?? "bg-gray-100 text-gray-600"
+                      riskColor[r.fraud_score.risk_level] ?? "bg-[#0f172a] text-slate-400"
                     }`}
                   >
                     {r.fraud_score.risk_level}

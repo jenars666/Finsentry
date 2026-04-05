@@ -39,7 +39,7 @@ export default function SARViewer({ caseId }: Props) {
       // Auto-validate
       const valResp = await validateSAR({
         report_id: resp.report.report_id,
-        case_id: resp.report.case_id,
+        dossier_id: resp.report.dossier_id,
         subject_entity: resp.report.subject_entity,
         suspicious_activity_description:
           resp.report.suspicious_activity_description,
@@ -54,7 +54,7 @@ export default function SARViewer({ caseId }: Props) {
       });
       setValidation(valResp);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to generate SAR");
+      setError(err instanceof Error ? err.message : "Failed to generate FIR");
     } finally {
       setLoading(false);
     }
@@ -95,17 +95,17 @@ export default function SARViewer({ caseId }: Props) {
   };
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white">
-      <div className="border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-        <h3 className="text-base font-semibold text-gray-800">
-          SAR Report
+    <div className="rounded-xl border border-cyan-900/40 bg-[#0b1120] border border-cyan-900/30 shadow-[0_0_15px_rgba(8,145,178,0.1)]">
+      <div className="border-b border-cyan-900/40 px-6 py-4 flex items-center justify-between">
+        <h3 className="text-base font-semibold text-slate-200">
+          FIR Report
         </h3>
         <div className="flex items-center gap-2">
           {report && (
             <button
               onClick={handleDownloadPDF}
               disabled={downloading}
-              className="rounded-lg border border-blue-300 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 transition hover:bg-blue-100 disabled:opacity-50"
+              className="rounded-lg border border-blue-300 bg-cyan-950 px-3 py-1.5 text-xs font-medium text-cyan-600 transition hover:bg-cyan-900 disabled:opacity-50"
             >
               {downloading ? "Downloading…" : "Download PDF"}
             </button>
@@ -113,7 +113,7 @@ export default function SARViewer({ caseId }: Props) {
           {savedReports.length > 0 && (
             <button
               onClick={() => setShowHistory(!showHistory)}
-              className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-600 transition hover:bg-gray-100"
+              className="rounded-lg border border-cyan-800/50 px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:bg-[#0f172a]"
             >
               {showHistory ? "Hide History" : `History (${savedReports.length})`}
             </button>
@@ -122,9 +122,9 @@ export default function SARViewer({ caseId }: Props) {
             <button
               onClick={generate}
               disabled={loading}
-              className="rounded-lg bg-blue-600 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700 disabled:opacity-50"
+              className="rounded-lg bg-cyan-500 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-cyan-600 disabled:opacity-50"
             >
-              {loading ? "Generating…" : "Generate SAR"}
+              {loading ? "Generating…" : "Generate FIR"}
             </button>
           )}
         </div>
@@ -132,20 +132,20 @@ export default function SARViewer({ caseId }: Props) {
 
       {/* Previous reports panel */}
       {showHistory && savedReports.length > 0 && (
-        <div className="border-b border-gray-200 px-6 py-3 bg-gray-50 max-h-40 overflow-y-auto">
-          <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Previous Reports</p>
+        <div className="border-b border-cyan-900/40 px-6 py-3 bg-[#050b14] max-h-40 overflow-y-auto">
+          <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-2">Previous Reports</p>
           <div className="space-y-1">
             {savedReports.map((sr) => (
               <button
                 key={sr.report_id}
                 onClick={() => loadSaved(sr.report_id)}
-                className="w-full text-left rounded-lg px-3 py-2 text-xs hover:bg-white border border-transparent hover:border-gray-200 transition flex items-center justify-between"
+                className="w-full text-left rounded-lg px-3 py-2 text-xs hover:bg-[#0b1120] border border-cyan-900/30 shadow-[0_0_15px_rgba(8,145,178,0.1)] border border-transparent hover:border-cyan-900/40 transition flex items-center justify-between"
               >
                 <div>
-                  <span className="font-medium text-gray-700">{sr.subject_entity}</span>
+                  <span className="font-medium text-slate-300">{sr.subject_entity}</span>
                   <span className="text-gray-400 ml-2 font-mono">{sr.report_id}</span>
                 </div>
-                <span className="text-gray-500">Risk: {(sr.risk_score * 100).toFixed(0)}%</span>
+                <span className="text-slate-500">Risk: {(sr.risk_score * 100).toFixed(0)}%</span>
               </button>
             ))}
           </div>
@@ -155,7 +155,7 @@ export default function SARViewer({ caseId }: Props) {
       <div className="px-6 py-4 max-h-[600px] overflow-y-auto">
         {!caseId && (
           <p className="text-sm text-gray-400">
-            Select a case to generate a SAR report.
+            Select a case to generate a FIR report.
           </p>
         )}
 
@@ -171,10 +171,10 @@ export default function SARViewer({ caseId }: Props) {
                 <p className="text-xs font-mono text-gray-400">
                   {report.report_id}
                 </p>
-                <p className="text-base font-semibold text-gray-800 mt-1">
+                <p className="text-base font-semibold text-slate-200 mt-1">
                   Subject: {report.subject_entity}
                 </p>
-                <p className="text-xs text-gray-500 mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   Report Date:{" "}
                   {new Date(report.report_date).toLocaleDateString()}
                 </p>
@@ -196,21 +196,21 @@ export default function SARViewer({ caseId }: Props) {
 
             {/* Metrics row */}
             <div className="grid grid-cols-3 gap-3">
-              <div className="rounded-lg bg-gray-50 border border-gray-100 p-3">
+              <div className="rounded-lg bg-[#050b14] border border-gray-100 p-3">
                 <p className="text-xs text-gray-400">Total Amount</p>
-                <p className="text-lg font-bold text-gray-800">
+                <p className="text-lg font-bold text-slate-200">
                   ${report.total_amount.toLocaleString()}
                 </p>
               </div>
-              <div className="rounded-lg bg-gray-50 border border-gray-100 p-3">
+              <div className="rounded-lg bg-[#050b14] border border-gray-100 p-3">
                 <p className="text-xs text-gray-400">Risk Score</p>
-                <p className="text-lg font-bold text-gray-800">
+                <p className="text-lg font-bold text-slate-200">
                   {(report.risk_score * 100).toFixed(0)}%
                 </p>
               </div>
-              <div className="rounded-lg bg-gray-50 border border-gray-100 p-3">
+              <div className="rounded-lg bg-[#050b14] border border-gray-100 p-3">
                 <p className="text-xs text-gray-400">Jurisdictions</p>
-                <p className="text-sm font-semibold text-gray-800">
+                <p className="text-sm font-semibold text-slate-200">
                   {report.jurisdictions.join(", ") || "—"}
                 </p>
               </div>
@@ -230,10 +230,10 @@ export default function SARViewer({ caseId }: Props) {
               (section) =>
                 section.text && (
                   <div key={section.title}>
-                    <h4 className="text-sm font-semibold text-gray-700 mb-1">
+                    <h4 className="text-sm font-semibold text-slate-300 mb-1">
                       {section.title}
                     </h4>
-                    <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap bg-gray-50 rounded-lg p-3 border border-gray-100">
+                    <p className="text-sm text-slate-400 leading-relaxed whitespace-pre-wrap bg-[#050b14] rounded-lg p-3 border border-gray-100">
                       {section.text}
                     </p>
                   </div>
@@ -243,7 +243,7 @@ export default function SARViewer({ caseId }: Props) {
             {/* Validation details */}
             {validation && validation.violations.length > 0 && (
               <div>
-                <h4 className="text-sm font-semibold text-gray-700 mb-2">
+                <h4 className="text-sm font-semibold text-slate-300 mb-2">
                   Validation Issues ({validation.violations.length})
                 </h4>
                 <div className="space-y-1.5">

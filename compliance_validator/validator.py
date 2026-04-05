@@ -1,21 +1,21 @@
 """
-FinSentry - Compliance Validator
+Shield Matrix - Compliance Validator
 =====================================
 
-Orchestrates validation of SAR reports against a configurable set of
+Orchestrates validation of FIR reports against a configurable set of
 compliance rules.
 
 Classes
 -------
 ComplianceValidator
-    Validates :class:`~sar_generator.models.SARReport` objects against
+    Validates :class:`~incident_reporter.models.SARReport` objects against
     all registered rules and returns structured
     :class:`~compliance_validator.models.ValidationResult` objects.
 
 Usage::
 
     from compliance_validator.validator import ComplianceValidator
-    from sar_generator.models import SARReport
+    from incident_reporter.models import SARReport
 
     validator = ComplianceValidator()
     result = validator.validate(report)
@@ -32,14 +32,14 @@ from compliance_validator.models import (
     ValidationResult,
 )
 from compliance_validator.rules import ValidationRule, get_all_rules
-from sar_generator.models import SARReport
+from incident_reporter.models import SARReport
 from utils.logging import get_logger
 
 logger = get_logger("compliance_validator.validator")
 
 
 class ComplianceValidator:
-    """Validates SAR reports against compliance rules.
+    """Validates FIR reports against compliance rules.
 
     By default, all built-in rules are loaded.  Custom rule sets can be
     injected via the *rules* argument.
@@ -72,14 +72,14 @@ class ComplianceValidator:
         )
 
     def validate(self, report: SARReport) -> ValidationResult:
-        """Validate a single SAR report.
+        """Validate a single FIR report.
 
         Runs every registered rule and collects any violations.  The
         report is considered **invalid** if any ERROR-level violations
         are found.
 
         Args:
-            report: The SAR report to validate.
+            report: The FIR report to validate.
 
         Returns:
             A :class:`ValidationResult` with all violations and an
@@ -123,10 +123,10 @@ class ComplianceValidator:
         self,
         reports: Sequence[SARReport],
     ) -> list[ValidationResult]:
-        """Validate a batch of SAR reports.
+        """Validate a batch of FIR reports.
 
         Args:
-            reports: Sequence of SAR reports to validate.
+            reports: Sequence of FIR reports to validate.
 
         Returns:
             A list of :class:`ValidationResult`, one per report.

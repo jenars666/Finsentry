@@ -1,5 +1,5 @@
 """
-FinSentry - Graph Intelligence Data Models
+Shield Matrix - Graph Intelligence Data Models
 ===============================================
 
 Pydantic models for graph analysis outputs.

@@ -4,7 +4,7 @@ import type { CaseDetailResponse } from "../types/apiTypes";
 
 interface Props {
   caseId: string | null;
-  caseList: { case_id: string; primary_entity: string; risk_score: number }[];
+  caseList: { dossier_id: string; primary_entity: string; risk_score: number }[];
   onSelect: (caseId: string) => void;
   narratives?: string[];
   amlPatterns?: string[];
@@ -16,7 +16,7 @@ function patternBadge(pattern: string) {
     .replace(/_/g, " ")
     .replace(/\b\w/g, (c) => c.toUpperCase());
   const p = pattern.toLowerCase();
-  let cls = "bg-blue-100 text-blue-700";
+  let cls = "bg-cyan-900 text-cyan-600";
   if (p.includes("circular") || p.includes("round")) cls = "bg-red-100 text-red-700";
   else if (p.includes("layering") || p.includes("cross")) cls = "bg-purple-100 text-purple-700";
   else if (p.includes("rapid")) cls = "bg-amber-100 text-amber-700";
@@ -53,10 +53,10 @@ export default function CaseViewer({
   }, [caseId]);
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white">
-      <div className="border-b border-gray-200 px-6 py-4">
-        <h3 className="text-base font-semibold text-gray-800">
-          Investigation Cases
+    <div className="rounded-xl border border-cyan-900/40 bg-[#0b1120] border border-cyan-900/30 shadow-[0_0_15px_rgba(8,145,178,0.1)]">
+      <div className="border-b border-cyan-900/40 px-6 py-4">
+        <h3 className="text-base font-semibold text-slate-200">
+          Investigation Dossiers
         </h3>
       </div>
 
@@ -67,27 +67,27 @@ export default function CaseViewer({
           </p>
         </div>
       ) : (
-        <div className="flex divide-x divide-gray-200">
+        <div className="flex divide-x divide-cyan-900/40">
           {/* Case list (left) */}
           <div className="w-64 flex-shrink-0 max-h-[520px] overflow-y-auto">
             {caseList.map((c) => (
               <button
-                key={c.case_id}
-                onClick={() => onSelect(c.case_id)}
+                key={c.dossier_id}
+                onClick={() => onSelect(c.dossier_id)}
                 className={`w-full text-left px-4 py-3 border-b border-gray-100 transition-colors ${
-                  caseId === c.case_id
-                    ? "bg-blue-50"
-                    : "hover:bg-gray-50"
+                  caseId === c.dossier_id
+                    ? "bg-cyan-950"
+                    : "hover:bg-[#050b14]"
                 }`}
               >
-                <p className="text-xs font-mono text-gray-500 truncate">
-                  {c.case_id}
+                <p className="text-xs font-mono text-slate-500 truncate">
+                  {c.dossier_id}
                 </p>
-                <p className="text-sm text-gray-700 mt-0.5">
+                <p className="text-sm text-slate-300 mt-0.5">
                   {c.primary_entity}
                 </p>
                 <div className="flex items-center gap-1 mt-1">
-                  <div className="h-1.5 w-12 rounded-full bg-gray-200 overflow-hidden">
+                  <div className="h-1.5 w-12 rounded-full bg-slate-800 overflow-hidden">
                     <div
                       className={`h-full rounded-full ${
                         c.risk_score >= 0.7
@@ -110,7 +110,7 @@ export default function CaseViewer({
           {/* Case detail (right) */}
           <div className="flex-1 px-6 py-4 max-h-[520px] overflow-y-auto">
             {loading && (
-              <p className="text-sm text-blue-600 animate-pulse">Loading case…</p>
+              <p className="text-sm text-cyan-500 animate-pulse">Loading case…</p>
             )}
 
             {!loading && !caseDetail && (
@@ -124,10 +124,10 @@ export default function CaseViewer({
                 {/* Header */}
                 <div>
                   <p className="text-xs text-gray-400 font-mono">
-                    {caseDetail.case_id}
+                    {caseDetail.dossier_id}
                   </p>
                   <div className="flex items-center gap-2 mt-1">
-                    <p className="text-lg font-semibold text-gray-800">
+                    <p className="text-lg font-semibold text-slate-200">
                       {caseDetail.primary_entity}
                     </p>
                     {/* Severity badge */}
@@ -149,34 +149,34 @@ export default function CaseViewer({
                         : "Low"}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-500 mt-0.5">
+                  <p className="text-xs text-slate-500 mt-0.5">
                     Created {new Date(caseDetail.created_at).toLocaleString()}
                   </p>
                 </div>
 
                 {/* Metrics */}
                 <div className="grid grid-cols-3 gap-2">
-                  <div className="bg-gray-50 rounded-lg p-3 border border-gray-100">
+                  <div className="bg-[#050b14] rounded-lg p-3 border border-gray-100">
                     <p className="text-xs text-gray-400">Risk Score</p>
                     <p className={`text-lg font-bold ${
                       caseDetail.risk_score >= 0.7
                         ? "text-red-600"
                         : caseDetail.risk_score >= 0.4
                         ? "text-amber-600"
-                        : "text-gray-800"
+                        : "text-slate-200"
                     }`}>
                       {(caseDetail.risk_score * 100).toFixed(0)}%
                     </p>
                   </div>
-                  <div className="bg-gray-50 rounded-lg p-3 border border-gray-100">
+                  <div className="bg-[#050b14] rounded-lg p-3 border border-gray-100">
                     <p className="text-xs text-gray-400">Transactions</p>
-                    <p className="text-lg font-bold text-gray-800">
+                    <p className="text-lg font-bold text-slate-200">
                       {caseDetail.transactions.length}
                     </p>
                   </div>
-                  <div className="bg-gray-50 rounded-lg p-3 border border-gray-100">
+                  <div className="bg-[#050b14] rounded-lg p-3 border border-gray-100">
                     <p className="text-xs text-gray-400">Entities</p>
-                    <p className="text-lg font-bold text-gray-800">
+                    <p className="text-lg font-bold text-slate-200">
                       {caseDetail.related_entities.length + 1}
                     </p>
                   </div>
@@ -185,7 +185,7 @@ export default function CaseViewer({
                 {/* Pattern Detection Badges */}
                 {amlPatterns.length > 0 && (
                   <div>
-                    <h4 className="text-sm font-semibold text-gray-700 mb-2">
+                    <h4 className="text-sm font-semibold text-slate-300 mb-2">
                       Detected AML Patterns
                     </h4>
                     <div className="flex flex-wrap gap-1.5">
@@ -197,14 +197,14 @@ export default function CaseViewer({
                 {/* Risk Explanation */}
                 {riskExplanations.length > 0 && (
                   <div>
-                    <h4 className="text-sm font-semibold text-gray-700 mb-2">
+                    <h4 className="text-sm font-semibold text-slate-300 mb-2">
                       Risk Explanation
                     </h4>
                     <div className="space-y-1.5">
                       {riskExplanations.map((driver, i) => (
                         <div key={i} className="flex items-start gap-2 text-xs">
                           <span className="mt-0.5 inline-block h-2 w-2 rounded-full bg-amber-500 flex-shrink-0" />
-                          <span className="text-gray-600">{driver}</span>
+                          <span className="text-slate-400">{driver}</span>
                         </div>
                       ))}
                     </div>
@@ -214,10 +214,10 @@ export default function CaseViewer({
                 {/* Investigation Narrative */}
                 {narratives.length > 0 && (
                   <div>
-                    <h4 className="text-sm font-semibold text-gray-700 mb-2">
+                    <h4 className="text-sm font-semibold text-slate-300 mb-2">
                       Investigation Narrative
                     </h4>
-                    <div className="rounded-lg bg-blue-50 border border-blue-100 p-4">
+                    <div className="rounded-lg bg-cyan-950 border border-cyan-900 p-4">
                       {narratives.map((text, i) => (
                         <p key={i} className="text-sm text-blue-900 leading-relaxed">
                           {text}
@@ -230,7 +230,7 @@ export default function CaseViewer({
                 {/* Risk indicators */}
                 {caseDetail.risk_indicators.length > 0 && (
                   <div>
-                    <h4 className="text-sm font-semibold text-gray-700 mb-2">
+                    <h4 className="text-sm font-semibold text-slate-300 mb-2">
                       Risk Indicators
                     </h4>
                     <div className="space-y-1.5">
@@ -245,10 +245,10 @@ export default function CaseViewer({
                                 ? "bg-red-500"
                                 : ri.severity === "medium"
                                 ? "bg-amber-500"
-                                : "bg-blue-500"
+                                : "bg-cyan-400"
                             }`}
                           />
-                          <span className="text-gray-600">
+                          <span className="text-slate-400">
                             {ri.description}
                           </span>
                         </div>
@@ -260,19 +260,19 @@ export default function CaseViewer({
                 {/* Evidence */}
                 {caseDetail.evidence.length > 0 && (
                   <div>
-                    <h4 className="text-sm font-semibold text-gray-700 mb-2">
+                    <h4 className="text-sm font-semibold text-slate-300 mb-2">
                       Evidence
                     </h4>
                     <div className="space-y-2">
                       {caseDetail.evidence.map((ev, idx) => (
                         <div
                           key={idx}
-                          className="rounded-lg bg-gray-50 border border-gray-100 p-3"
+                          className="rounded-lg bg-[#050b14] border border-gray-100 p-3"
                         >
-                          <p className="text-xs font-medium text-blue-600 uppercase">
+                          <p className="text-xs font-medium text-cyan-500 uppercase">
                             {ev.evidence_type}
                           </p>
-                          <p className="text-xs text-gray-600 mt-1">
+                          <p className="text-xs text-slate-400 mt-1">
                             {ev.description}
                           </p>
                         </div>

@@ -1,5 +1,5 @@
 """
-FinSentry - Structured Logging System
+Shield Matrix - Structured Logging System
 =========================================
 
 Provides JSON-structured logging with per-module logger factories.
@@ -97,7 +97,7 @@ def get_logger(module_name: str) -> logging.Logger:
 
     Example::
 
-        logger = get_logger("fraud_detection.detector")
+        logger = get_logger("anomaly_engine.detector")
         logger.warning("High anomaly score: %.4f", score)
     """
     logger = logging.getLogger(module_name)

@@ -1,8 +1,8 @@
 """
-FinSentry - API Package
+Shield Matrix - API Package
 ============================
 
-FastAPI backend exposing the FinSentry pipeline through REST endpoints.
+FastAPI backend exposing the Shield Matrix pipeline through REST endpoints.
 
 Modules:
     main      -- FastAPI application instance.

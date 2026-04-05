@@ -1,11 +1,11 @@
 """
-FinSentry — Verification script for investigation intelligence features.
+Shield Matrix — Verification script for investigation intelligence features.
 
 Runs the full investigation pipeline on each demo dataset and confirms:
 - AML patterns detected
 - Risk explanations generated
 - Investigation narratives generated
-- SAR reports still generated correctly
+- FIR reports still generated correctly
 """
 
 import csv
@@ -73,7 +73,7 @@ def verify_dataset(name: str, filepath: Path) -> bool:
         "Risk explanations generated": len(result.risk_explanations) > 0,
         "Cases generated": len(result.cases) > 0,
         "Narratives generated": len(result.narratives) > 0,
-        "SAR reports generated": len(result.sar_reports) > 0,
+        "FIR reports generated": len(result.sar_reports) > 0,
         "Compliance validations run": len(result.validation_results) > 0,
     }
 
@@ -102,7 +102,7 @@ def verify_dataset(name: str, filepath: Path) -> bool:
     if result.narratives:
         n = result.narratives[0]
         print(f"      Summary: {n.summary[:120]}...")
-    print(f"    SAR reports:      {len(result.sar_reports)}")
+    print(f"    FIR reports:      {len(result.sar_reports)}")
     print(f"    All SARs valid:   {result.all_reports_valid}")
 
     return all_pass

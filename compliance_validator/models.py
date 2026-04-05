@@ -1,8 +1,8 @@
 """
-FinSentry - Compliance Validator Data Models
+Shield Matrix - Compliance Validator Data Models
 =================================================
 
-Pydantic models for SAR report validation results.
+Pydantic models for FIR report validation results.
 
 Models
 ------
@@ -38,7 +38,7 @@ class Severity(str, Enum):
 
 
 class RuleViolation(BaseModel):
-    """A single rule violation detected during SAR report validation.
+    """A single rule violation detected during FIR report validation.
 
     Attributes:
         rule_name:   Name of the validation rule that was violated.
@@ -55,10 +55,10 @@ class RuleViolation(BaseModel):
 
 
 class ValidationResult(BaseModel):
-    """Aggregated result of validating a SAR report.
+    """Aggregated result of validating a FIR report.
 
     Attributes:
-        report_id:   The SAR report ID that was validated.
+        report_id:   The FIR report ID that was validated.
         is_valid:    ``True`` if no ERROR-level violations were found.
         violations:  List of all detected violations.
         validated_at: UTC timestamp when validation was performed.

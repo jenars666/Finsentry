@@ -1,4 +1,4 @@
-/* FinSentry — API Type Definitions */
+/* Shield Matrix — API Type Definitions */
 
 // ─── Transaction ─────────────────────────────────────────────
 
@@ -29,7 +29,7 @@ export interface PipelineRunRequest {
 }
 
 export interface PipelineCaseOut {
-  case_id: string;
+  dossier_id: string;
   primary_entity: string;
   risk_score: number;
   transaction_count: number;
@@ -38,7 +38,7 @@ export interface PipelineCaseOut {
 
 export interface PipelineSAROut {
   report_id: string;
-  case_id: string;
+  dossier_id: string;
   subject_entity: string;
   risk_score: number;
   is_valid: boolean;
@@ -98,7 +98,7 @@ export interface EvidenceOut {
 }
 
 export interface CaseDetailResponse {
-  case_id: string;
+  dossier_id: string;
   primary_entity: string;
   related_entities: string[];
   transactions: string[];
@@ -128,16 +128,16 @@ export interface TimelineEventOut {
 }
 
 export interface TimelineResponse {
-  case_id: string;
+  dossier_id: string;
   total_events: number;
   events: TimelineEventOut[];
 }
 
-// ─── SAR ─────────────────────────────────────────────────────
+// ─── FIR ─────────────────────────────────────────────────────
 
 export interface SARReportOut {
   report_id: string;
-  case_id: string;
+  dossier_id: string;
   subject_entity: string;
   report_date: string;
   suspicious_activity_description: string;
@@ -217,11 +217,11 @@ export interface EntityProfileResponse {
   suspicious_activity_summary: string;
 }
 
-// ─── SAR List ────────────────────────────────────────────────
+// ─── FIR List ────────────────────────────────────────────────
 
 export interface SARListItem {
   report_id: string;
-  case_id: string;
+  dossier_id: string;
   subject_entity: string;
   report_date: string;
   risk_score: number;

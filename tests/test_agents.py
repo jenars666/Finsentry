@@ -1,5 +1,5 @@
 """
-FinSentry - Agents Module Tests
+Shield Matrix - Agents Module Tests
 ======================================
 
 Tests for the InvestigationOrchestrator, timeline reconstruction,
@@ -10,11 +10,11 @@ Test Classes
 TestInvestigationOrchestrator  Unit tests for the orchestrator pipeline.
 TestTimelineReconstruction     Unit tests for timeline event generation.
 TestPipelineEndpoint           API tests for POST /pipeline/run.
-TestTimelineEndpoint           API tests for GET /timeline/{case_id}.
+TestTimelineEndpoint           API tests for GET /timeline/{dossier_id}.
 
 Run::
 
-    cd /path/to/FinSentry
+    cd /path/to/Shield Matrix
     python -m pytest tests/test_agents.py -v
 """
 
@@ -443,13 +443,13 @@ class TestPipelineEndpoint:
         ).json()
         if data["cases_generated"] > 0:
             case = data["cases"][0]
-            assert "case_id" in case
+            assert "dossier_id" in case
             assert "primary_entity" in case
             assert "risk_score" in case
             assert "transaction_count" in case
 
     def test_pipeline_populates_state_for_timeline(self, client):
-        """After /pipeline/run, GET /timeline/{case_id} should work."""
+        """After /pipeline/run, GET /timeline/{dossier_id} should work."""
         data = client.post(
             "/pipeline/run",
             json={
@@ -459,18 +459,18 @@ class TestPipelineEndpoint:
             },
         ).json()
         if data["cases_generated"] > 0:
-            case_id = data["cases"][0]["case_id"]
-            resp = client.get(f"/timeline/{case_id}")
+            dossier_id = data["cases"][0]["dossier_id"]
+            resp = client.get(f"/timeline/{dossier_id}")
             assert resp.status_code == 200
 
 
 # ===========================================================================
-# API Endpoint Tests — GET /timeline/{case_id}
+# API Endpoint Tests — GET /timeline/{dossier_id}
 # ===========================================================================
 
 
 class TestTimelineEndpoint:
-    """Tests for the GET /timeline/{case_id} API endpoint."""
+    """Tests for the GET /timeline/{dossier_id} API endpoint."""
 
     @pytest.fixture(autouse=True)
     def _clean_state(self):
@@ -500,11 +500,11 @@ class TestTimelineEndpoint:
             },
         ).json()
         if data["cases_generated"] > 0:
-            case_id = data["cases"][0]["case_id"]
-            resp = client.get(f"/timeline/{case_id}")
+            dossier_id = data["cases"][0]["dossier_id"]
+            resp = client.get(f"/timeline/{dossier_id}")
             assert resp.status_code == 200
             tl = resp.json()
-            assert tl["case_id"] == case_id
+            assert tl["dossier_id"] == dossier_id
             assert "total_events" in tl
             assert "events" in tl
             assert isinstance(tl["events"], list)
@@ -519,8 +519,8 @@ class TestTimelineEndpoint:
             },
         ).json()
         if data["cases_generated"] > 0:
-            case_id = data["cases"][0]["case_id"]
-            tl = client.get(f"/timeline/{case_id}").json()
+            dossier_id = data["cases"][0]["dossier_id"]
+            tl = client.get(f"/timeline/{dossier_id}").json()
             if tl["total_events"] > 0:
                 ev = tl["events"][0]
                 assert "timestamp" in ev
@@ -545,8 +545,8 @@ class TestTimelineEndpoint:
             },
         ).json()
         if data["cases_generated"] > 0:
-            case_id = data["cases"][0]["case_id"]
-            tl = client.get(f"/timeline/{case_id}").json()
+            dossier_id = data["cases"][0]["dossier_id"]
+            tl = client.get(f"/timeline/{dossier_id}").json()
             timestamps = [e["timestamp"] for e in tl["events"]]
             assert timestamps == sorted(timestamps)
 
@@ -558,6 +558,6 @@ class TestTimelineEndpoint:
         )
         inv = client.post("/investigate", json={"fraud_threshold": 0.3}).json()
         if inv["cases_generated"] > 0:
-            case_id = inv["cases"][0]["case_id"]
-            resp = client.get(f"/timeline/{case_id}")
+            dossier_id = inv["cases"][0]["dossier_id"]
+            resp = client.get(f"/timeline/{dossier_id}")
             assert resp.status_code == 200

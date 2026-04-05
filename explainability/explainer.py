@@ -1,20 +1,20 @@
 """
-FinSentry - Fraud Explainability Engine
+Shield Matrix - Fraud Explainability Engine
 ==========================================
 
 Uses SHAP ``TreeExplainer`` to produce per-feature contribution scores
-for predictions made by :class:`~fraud_detection.detector.FraudDetector`.
+for predictions made by :class:`~anomaly_engine.detector.FraudDetector`.
 
 Classes
 -------
 FraudExplainer
-    Wraps a trained :class:`~fraud_detection.detector.FraudDetector` and
+    Wraps a trained :class:`~anomaly_engine.detector.FraudDetector` and
     exposes SHAP-based explanations for individual transactions as well as
     global feature importance.
 
 Usage::
 
-    from fraud_detection.detector import FraudDetector
+    from anomaly_engine.detector import FraudDetector
     from explainability.explainer import FraudExplainer
 
     detector = FraudDetector()
@@ -33,8 +33,8 @@ import numpy as np
 import shap
 
 from explainability.models import Explanation, FeatureContribution
-from fraud_detection.detector import FraudDetector
-from fraud_detection.features import build_feature_matrix
+from anomaly_engine.detector import FraudDetector
+from anomaly_engine.features import build_feature_matrix
 from ingestion.schema import NormalizedTransaction
 from utils.logging import get_logger
 
@@ -50,7 +50,7 @@ class FraudExplainer:
     feature importance.
 
     Args:
-        detector: A trained :class:`~fraud_detection.detector.FraudDetector`
+        detector: A trained :class:`~anomaly_engine.detector.FraudDetector`
                   instance.  ``detector.is_trained`` must be ``True``.
 
     Raises:

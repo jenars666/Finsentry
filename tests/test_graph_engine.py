@@ -1,5 +1,5 @@
 """
-FinSentry - Graph Engine Unit Tests
+Shield Matrix - Graph Engine Unit Tests
 ========================================
 
 Tests covering:
@@ -20,7 +20,7 @@ external data required.
 
 Run::
 
-    cd d:\\FinSentry
+    cd d:\\Shield Matrix
     python -m pytest tests/test_graph_engine.py -v
 """
 

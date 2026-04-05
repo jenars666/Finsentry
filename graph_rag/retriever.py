@@ -1,11 +1,11 @@
 """
-FinSentry - Graph Retriever
+Shield Matrix - Graph Retriever
 ================================
 
-Extracts relevant subgraph context for a given investigation case by
+Extracts relevant subgraph context for a given investigation dossier by
 querying the transaction graph and entity risk scores.
 
-The retriever bridges the **Case Builder** and the **SAR Generator** by
+The retriever bridges the **Dossier Manager** and the **FIR Generator** by
 pulling graph-derived intelligence into a structured form that the
 :class:`~graph_rag.context_builder.ContextBuilder` can format for report
 generation.
@@ -25,8 +25,8 @@ from typing import Optional, Sequence
 
 import networkx as nx
 
-from case_builder.models import Case
-from fraud_detection.models import DetectionResult
+from dossier_manager.models import Case
+from anomaly_engine.models import DetectionResult
 from graph_engine.analyzer import GraphAnalyzer
 from graph_engine.models import CommunityResult, EntityRiskScore, NodeMetrics, PathResult
 from ingestion.schema import NormalizedTransaction
@@ -42,10 +42,10 @@ logger = get_logger("graph_rag.retriever")
 
 @dataclass
 class RetrievedContext:
-    """Raw graph intelligence pulled for a single investigation case.
+    """Raw graph intelligence pulled for a single investigation dossier.
 
     Attributes:
-        case_id:                   Originating case identifier.
+        dossier_id:                   Originating case identifier.
         primary_entity:            Entity under investigation.
         entity_metrics:            Node-level metrics for involved entities.
         community:                 Community the primary entity belongs to.
@@ -56,7 +56,7 @@ class RetrievedContext:
         high_risk_neighbors:       Neighbor entities with elevated risk.
     """
 
-    case_id: str = ""
+    dossier_id: str = ""
     primary_entity: str = ""
     entity_metrics: list[NodeMetrics] = field(default_factory=list)
     community: Optional[CommunityResult] = None
@@ -73,11 +73,11 @@ class RetrievedContext:
 
 
 class GraphRetriever:
-    """Retrieves relevant graph context for an investigation case.
+    """Retrieves relevant graph context for an investigation dossier.
 
     Combines node metrics, community membership, suspicious paths,
     and cycle participation into a :class:`RetrievedContext` that
-    downstream modules (SAR generator) can consume.
+    downstream modules (FIR generator) can consume.
 
     Args:
         graph:    The transaction NetworkX DiGraph.
@@ -105,7 +105,7 @@ class GraphRetriever:
         """Pull all relevant graph context for a case.
 
         Args:
-            case:           The investigation case.
+            case:           The investigation dossier.
             transactions:   Full transaction dataset (used to filter
                             case-related records).
             fraud_results:  Optional fraud results for enrichment.
@@ -114,7 +114,7 @@ class GraphRetriever:
             A :class:`RetrievedContext` populated with graph intelligence.
         """
         ctx = RetrievedContext(
-            case_id=case.case_id,
+            dossier_id=case.dossier_id,
             primary_entity=case.primary_entity,
         )
 
@@ -143,7 +143,7 @@ class GraphRetriever:
 
         logger.info(
             "Retrieved context for case %s: %d metrics, %d paths, %d cycles, %d txns",
-            case.case_id,
+            case.dossier_id,
             len(ctx.entity_metrics),
             len(ctx.suspicious_paths),
             len(ctx.cycles),
@@ -155,7 +155,7 @@ class GraphRetriever:
         """Return all entity IDs involved in a case.
 
         Args:
-            case: The investigation case.
+            case: The investigation dossier.
 
         Returns:
             Combined list of primary + related entities.
@@ -171,7 +171,7 @@ class GraphRetriever:
         """Filter transactions to only those involving case entities.
 
         Args:
-            case:         The investigation case.
+            case:         The investigation dossier.
             transactions: Full transaction dataset.
 
         Returns:
@@ -183,7 +183,7 @@ class GraphRetriever:
         """Return graph metrics for the primary entity.
 
         Args:
-            case: The investigation case.
+            case: The investigation dossier.
 
         Returns:
             Dictionary of metric name -> value.

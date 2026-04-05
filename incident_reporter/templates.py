@@ -1,12 +1,12 @@
 """
-FinSentry - SAR Report Templates
+Shield Matrix - FIR Report Templates
 =====================================
 
 Provides template functions that render structured investigation context
-into the narrative sections of a Suspicious Activity Report (SAR).
+into the narrative sections of a Fraud Incident Record (FIR).
 
 Each template function takes an :class:`~graph_rag.context_builder.InvestigationContext`
-and a :class:`~case_builder.models.Case` and returns a formatted text block.
+and a :class:`~dossier_manager.models.Case` and returns a formatted text block.
 
 Templates
 ---------
@@ -19,7 +19,7 @@ Templates
 
 from __future__ import annotations
 
-from case_builder.models import Case
+from dossier_manager.models import Case
 from graph_rag.context_builder import InvestigationContext
 
 
@@ -29,13 +29,13 @@ from graph_rag.context_builder import InvestigationContext
 
 
 def subject_information(ctx: InvestigationContext, case: Case) -> str:
-    """Render the subject information section of a SAR.
+    """Render the subject information section of a FIR.
 
     Describes the primary entity, related entities, and their roles.
 
     Args:
         ctx:  Investigation context with entity details.
-        case: The investigation case.
+        case: The investigation dossier.
 
     Returns:
         Formatted subject information text.
@@ -44,7 +44,7 @@ def subject_information(ctx: InvestigationContext, case: Case) -> str:
         "SUBJECT INFORMATION",
         "=" * 40,
         f"Primary Subject Entity: {case.primary_entity}",
-        f"Case Reference: {case.case_id}",
+        f"Case Reference: {case.dossier_id}",
         f"Case Risk Score: {case.risk_score:.4f}",
         "",
     ]
@@ -73,7 +73,7 @@ def suspicious_activity_description(
 
     Args:
         ctx:  Investigation context with pattern analysis.
-        case: The investigation case.
+        case: The investigation dossier.
 
     Returns:
         Formatted suspicious activity description.
@@ -111,7 +111,7 @@ def transaction_evidence(ctx: InvestigationContext, case: Case) -> str:
 
     Args:
         ctx:  Investigation context with transaction details.
-        case: The investigation case.
+        case: The investigation dossier.
 
     Returns:
         Formatted transaction evidence text.
@@ -153,7 +153,7 @@ def risk_summary(ctx: InvestigationContext, case: Case) -> str:
 
     Args:
         ctx:  Investigation context.
-        case: The investigation case.
+        case: The investigation dossier.
 
     Returns:
         Formatted risk assessment text.
@@ -197,7 +197,7 @@ def recommended_action(ctx: InvestigationContext, case: Case) -> str:
 
     Args:
         ctx:  Investigation context.
-        case: The investigation case.
+        case: The investigation dossier.
 
     Returns:
         Formatted recommended action text.
@@ -210,7 +210,7 @@ def recommended_action(ctx: InvestigationContext, case: Case) -> str:
 
     if case.risk_score >= 0.7:
         lines.extend([
-            "1. File SAR immediately with FinCEN.",
+            "1. File FIR immediately with FinCEN.",
             "2. Escalate to senior compliance officer for review.",
             "3. Place enhanced monitoring on all associated accounts.",
             "4. Coordinate with law enforcement if criminal activity is suspected.",

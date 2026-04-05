@@ -1,8 +1,8 @@
 """
-FinSentry - Explainability Package
+Shield Matrix - Explainability Package
 ======================================
 
-SHAP-based explainability for the FinSentry fraud-detection engine.
+SHAP-based explainability for the Shield Matrix fraud-detection engine.
 
 Modules:
     models    -- Pydantic output models (FeatureContribution, Explanation).

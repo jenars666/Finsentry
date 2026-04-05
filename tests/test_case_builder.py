@@ -1,5 +1,5 @@
 """
-FinSentry - Case Builder Unit Tests
+Shield Matrix - Dossier Manager Unit Tests
 ========================================
 
 Tests covering:
@@ -15,7 +15,7 @@ objects — no database or external data required.
 
 Run::
 
-    cd d:\\FinSentry
+    cd d:\\Shield Matrix
     python -m pytest tests/test_case_builder.py -v
 """
 
@@ -35,9 +35,9 @@ _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
-from case_builder.builder import CaseBuilder
-from case_builder.models import Case, Evidence, RiskIndicator
-from fraud_detection.models import DetectionResult, FraudScore, RiskLevel
+from dossier_manager.builder import CaseBuilder
+from dossier_manager.models import Case, Evidence, RiskIndicator
+from anomaly_engine.models import DetectionResult, FraudScore, RiskLevel
 from graph_engine.models import EntityRiskScore
 from ingestion.schema import NormalizedTransaction
 
@@ -149,7 +149,7 @@ class TestDataModels:
 
     def test_case_defaults(self):
         """Case should have sensible defaults."""
-        case = Case(case_id="CASE-001", primary_entity="ENT-001")
+        case = Case(dossier_id="CASE-001", primary_entity="ENT-001")
         assert case.risk_score == 0.0
         assert case.transactions == []
         assert case.evidence == []
@@ -158,7 +158,7 @@ class TestDataModels:
     def test_case_full(self):
         """Case should store all fields."""
         case = Case(
-            case_id="CASE-001",
+            dossier_id="CASE-001",
             primary_entity="ENT-001",
             related_entities=["ENT-002", "ENT-003"],
             transactions=["TXN-001", "TXN-002"],
@@ -170,7 +170,7 @@ class TestDataModels:
 
 
 # ===========================================================================
-# Case Builder Tests
+# Dossier Manager Tests
 # ===========================================================================
 
 
@@ -490,7 +490,7 @@ class TestCaseIdGeneration:
         builder = CaseBuilder(fraud_threshold=0.5)
         cases = builder.build_cases(txns, fraud)
 
-        assert cases[0].case_id.startswith("CASE-")
+        assert cases[0].dossier_id.startswith("CASE-")
 
     def test_unique_case_ids(self):
         """Each case should have a unique ID."""
@@ -506,7 +506,7 @@ class TestCaseIdGeneration:
         builder = CaseBuilder(fraud_threshold=0.5)
         cases = builder.build_cases(txns, fraud)
 
-        ids = [c.case_id for c in cases]
+        ids = [c.dossier_id for c in cases]
         assert len(ids) == len(set(ids))
 
 

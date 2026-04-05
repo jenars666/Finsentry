@@ -5,13 +5,13 @@ import type { InvestigationQueryResponse } from "../types/apiTypes";
 function riskColor(level: string) {
   if (level === "high") return "text-red-600";
   if (level === "medium") return "text-amber-600";
-  return "text-blue-600";
+  return "text-cyan-500";
 }
 
 function riskBg(level: string) {
   if (level === "high") return "bg-red-500";
   if (level === "medium") return "bg-amber-500";
-  return "bg-blue-500";
+  return "bg-cyan-400";
 }
 
 const EXAMPLE_QUESTIONS = [
@@ -50,10 +50,10 @@ export default function InvestigationCopilot() {
   };
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white">
+    <div className="rounded-xl border border-cyan-900/40 bg-[#0b1120] border border-cyan-900/30 shadow-[0_0_15px_rgba(8,145,178,0.1)]">
       {/* Header */}
-      <div className="border-b border-gray-200 px-6 py-4">
-        <h3 className="text-base font-semibold text-gray-800 flex items-center gap-2">
+      <div className="border-b border-cyan-900/40 px-6 py-4">
+        <h3 className="text-base font-semibold text-slate-200 flex items-center gap-2">
           <span className="text-lg">🔎</span>
           Investigation Copilot
         </h3>
@@ -71,12 +71,12 @@ export default function InvestigationCopilot() {
             onChange={(e) => setQuestion(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
             placeholder="Why is Entity E17 suspicious?"
-            className="flex-1 rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none"
+            className="flex-1 rounded-lg border border-cyan-900/40 px-3 py-2 text-sm focus:border-blue-400 focus:ring-1 focus:ring-blue-400 outline-none"
           />
           <button
             onClick={() => handleSubmit()}
             disabled={loading || !question.trim()}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="rounded-lg bg-cyan-500 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {loading ? "Analyzing…" : "Ask"}
           </button>
@@ -91,7 +91,7 @@ export default function InvestigationCopilot() {
                 setQuestion(q);
                 handleSubmit(q);
               }}
-              className="text-[11px] rounded-full border border-gray-200 px-2.5 py-1 text-gray-500 hover:bg-gray-50 hover:text-gray-700 transition-colors"
+              className="text-[11px] rounded-full border border-cyan-900/40 px-2.5 py-1 text-slate-500 hover:bg-[#050b14] hover:text-slate-300 transition-colors"
             >
               {q}
             </button>
@@ -110,7 +110,7 @@ export default function InvestigationCopilot() {
       {result && (
         <div className="px-6 py-4 space-y-4 animate-[fade-in-up_0.3s_ease-out]">
           {/* Answer */}
-          <div className="rounded-lg bg-blue-50 border border-blue-100 p-4">
+          <div className="rounded-lg bg-cyan-950 border border-cyan-900 p-4">
             <p className="text-sm text-blue-900 leading-relaxed">{result.answer}</p>
           </div>
 
@@ -118,7 +118,7 @@ export default function InvestigationCopilot() {
           {result.entity_id && (
             <div className="flex items-center gap-3">
               <div className={`h-3 w-3 rounded-full ${riskBg(result.risk_level)}`} />
-              <span className="text-sm font-semibold text-gray-800">
+              <span className="text-sm font-semibold text-slate-200">
                 {result.entity_id}
               </span>
               <span className={`text-sm font-bold ${riskColor(result.risk_level)}`}>
@@ -129,7 +129,7 @@ export default function InvestigationCopilot() {
                   ? "bg-red-100 text-red-700"
                   : result.risk_level === "medium"
                   ? "bg-amber-100 text-amber-700"
-                  : "bg-blue-100 text-blue-700"
+                  : "bg-cyan-900 text-cyan-600"
               }`}>
                 {result.risk_level}
               </span>
@@ -139,13 +139,13 @@ export default function InvestigationCopilot() {
           {/* Risk drivers */}
           {result.drivers.length > 0 && (
             <div>
-              <h4 className="text-sm font-semibold text-gray-700 mb-2">Risk Drivers</h4>
+              <h4 className="text-sm font-semibold text-slate-300 mb-2">Risk Drivers</h4>
               <div className="space-y-1.5">
                 {result.drivers.map((d, i) => (
                   <div key={i} className="flex items-start gap-2 text-xs">
                     <span className="mt-0.5 inline-block h-2 w-2 rounded-full bg-amber-500 flex-shrink-0" />
-                    <span className="text-gray-600">
-                      <span className="font-medium text-gray-700">{d.factor}</span>
+                    <span className="text-slate-400">
+                      <span className="font-medium text-slate-300">{d.factor}</span>
                       {d.detail && ` — ${d.detail}`}
                     </span>
                   </div>
@@ -157,7 +157,7 @@ export default function InvestigationCopilot() {
           {/* AML Patterns */}
           {result.aml_patterns.length > 0 && (
             <div>
-              <h4 className="text-sm font-semibold text-gray-700 mb-2">AML Patterns</h4>
+              <h4 className="text-sm font-semibold text-slate-300 mb-2">AML Patterns</h4>
               <div className="flex flex-wrap gap-1.5">
                 {result.aml_patterns.map((p) => (
                   <span
@@ -174,14 +174,14 @@ export default function InvestigationCopilot() {
           {/* Connected entities */}
           {result.connected_entities.length > 0 && (
             <div>
-              <h4 className="text-sm font-semibold text-gray-700 mb-2">
+              <h4 className="text-sm font-semibold text-slate-300 mb-2">
                 Connected Entities ({result.connected_entities.length})
               </h4>
               <div className="flex flex-wrap gap-1.5">
                 {result.connected_entities.slice(0, 10).map((e) => (
                   <span
                     key={e}
-                    className="inline-flex items-center rounded-md bg-gray-100 px-2 py-1 text-xs font-mono text-gray-600"
+                    className="inline-flex items-center rounded-md bg-[#0f172a] px-2 py-1 text-xs font-mono text-slate-400"
                   >
                     {e}
                   </span>
@@ -198,8 +198,8 @@ export default function InvestigationCopilot() {
           {/* Graph insights */}
           {result.graph_insights && (
             <div>
-              <h4 className="text-sm font-semibold text-gray-700 mb-2">Graph Intelligence</h4>
-              <p className="text-xs text-gray-600 bg-gray-50 rounded-lg p-3 border border-gray-100">
+              <h4 className="text-sm font-semibold text-slate-300 mb-2">Graph Intelligence</h4>
+              <p className="text-xs text-slate-400 bg-[#050b14] rounded-lg p-3 border border-gray-100">
                 {result.graph_insights}
               </p>
             </div>

@@ -1,5 +1,5 @@
 """
-FinSentry - Transaction Loader
+Shield Matrix - Transaction Loader
 ==================================
 
 Production-grade ingestion pipeline that loads financial transaction data

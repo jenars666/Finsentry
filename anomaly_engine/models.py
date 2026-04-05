@@ -1,5 +1,5 @@
 """
-FinSentry - Fraud Detection Data Models
+Shield Matrix - Fraud Detection Data Models
 ===========================================
 
 Pydantic models for fraud detection outputs.

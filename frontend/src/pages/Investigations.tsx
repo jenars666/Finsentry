@@ -22,15 +22,15 @@ export default function Investigations() {
     <div className="space-y-6 p-6">
       {/* Page header */}
       <div>
-        <h2 className="text-2xl font-bold text-gray-800">Investigations</h2>
-        <p className="text-sm text-gray-500 mt-1">
+        <h2 className="text-2xl font-bold text-slate-200">Investigations</h2>
+        <p className="text-sm text-slate-500 mt-1">
           Explore the transaction network graph and investigate cases.
         </p>
       </div>
 
       {/* Empty state */}
       {!hasResults && (
-        <div className="rounded-xl border border-dashed border-gray-300 bg-white p-12 text-center">
+        <div className="rounded-xl border border-dashed border-cyan-800/50 bg-[#0b1120] border border-cyan-900/30 shadow-[0_0_15px_rgba(8,145,178,0.1)] p-12 text-center">
           <p className="text-lg font-semibold text-gray-400">
             Run Investigation First
           </p>
@@ -76,9 +76,9 @@ export default function Investigations() {
             </div>
           )}
           {(result.narratives_generated ?? 0) > 0 && (
-            <div className="rounded-lg bg-blue-50 border border-blue-100 px-4 py-3">
-              <p className="text-xs text-blue-500 font-medium uppercase tracking-wider">Narratives</p>
-              <p className="text-2xl font-bold text-blue-700">{result.narratives_generated}</p>
+            <div className="rounded-lg bg-cyan-950 border border-cyan-900 px-4 py-3">
+              <p className="text-xs text-cyan-400 font-medium uppercase tracking-wider">Narratives</p>
+              <p className="text-2xl font-bold text-cyan-600">{result.narratives_generated}</p>
             </div>
           )}
         </div>
@@ -90,7 +90,7 @@ export default function Investigations() {
           <CaseViewer
             caseId={selectedCaseId}
             caseList={cases.map((c) => ({
-              case_id: c.case_id,
+              dossier_id: c.dossier_id,
               primary_entity: c.primary_entity,
               risk_score: c.risk_score,
             }))}

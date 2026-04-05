@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-FinSentry - Example Fraud Detection Script
+Shield Matrix - Example Fraud Detection Script
 ===============================================
 
 Demonstrates the end-to-end fraud detection pipeline:
@@ -12,8 +12,8 @@ Demonstrates the end-to-end fraud detection pipeline:
 
 Usage::
 
-    cd d:\\FinSentry
-    python fraud_detection/example_detection.py
+    cd d:\\Shield Matrix
+    python anomaly_engine/example_detection.py
 """
 
 from __future__ import annotations
@@ -29,12 +29,12 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from utils.project_path import PROJECT_ROOT  # noqa: E402
-from fraud_detection.detector import FraudDetector  # noqa: E402
-from fraud_detection.models import RiskLevel  # noqa: E402
+from anomaly_engine.detector import FraudDetector  # noqa: E402
+from anomaly_engine.models import RiskLevel  # noqa: E402
 from ingestion.loader import TransactionLoader  # noqa: E402
 from utils.logging import get_logger  # noqa: E402
 
-logger = get_logger("fraud_detection.example")
+logger = get_logger("anomaly_engine.example")
 
 
 def main() -> None:
@@ -46,7 +46,7 @@ def main() -> None:
         sys.exit(1)
 
     print("=" * 70)
-    print("  FinSentry - Fraud Detection Example")
+    print("  Shield Matrix - Fraud Detection Example")
     print("=" * 70)
     print()
 

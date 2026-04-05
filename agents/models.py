@@ -1,5 +1,5 @@
 """
-FinSentry - Agent Data Models
+Shield Matrix - Agent Data Models
 ===================================
 
 Pydantic and dataclass models for orchestrator outputs.
@@ -20,12 +20,12 @@ from typing import TYPE_CHECKING, Any, Optional
 
 from pydantic import BaseModel, Field
 
-from case_builder.models import Case
+from dossier_manager.models import Case
 from compliance_validator.models import ValidationResult
 from explainability.models import Explanation
-from fraud_detection.models import DetectionResult
+from anomaly_engine.models import DetectionResult
 from graph_engine.models import EntityRiskScore
-from sar_generator.models import SARReport
+from incident_reporter.models import SARReport
 
 if TYPE_CHECKING:
     from aml_patterns.models import PatternDetection
@@ -78,7 +78,7 @@ class TimelineEvent(BaseModel):
 
 @dataclass
 class InvestigationResult:
-    """Complete output from a full FinSentry pipeline investigation.
+    """Complete output from a full Shield Matrix pipeline investigation.
 
     Bundles all intermediate and final results from each stage of the
     pipeline so that downstream consumers (API, dashboards, reports)
@@ -89,9 +89,9 @@ class InvestigationResult:
         fraud_results:          Per-transaction fraud detection results.
         explanations:           SHAP-based explanations for high-risk transactions.
         graph_metrics:          Entity-level graph risk scores.
-        cases:                  Generated investigation cases.
-        sar_reports:            Generated SAR reports.
-        validation_results:     Compliance validation results per SAR.
+        cases:                  Generated investigation dossiers.
+        sar_reports:            Generated FIR reports.
+        validation_results:     Compliance validation results per FIR.
     """
 
     transactions_processed: int = 0
@@ -115,10 +115,10 @@ class InvestigationResult:
 
     @property
     def total_cases(self) -> int:
-        """Number of investigation cases generated."""
+        """Number of investigation dossiers generated."""
         return len(self.cases)
 
     @property
     def all_reports_valid(self) -> bool:
-        """True if all SAR reports passed compliance validation."""
+        """True if all FIR reports passed compliance validation."""
         return all(v.is_valid for v in self.validation_results)

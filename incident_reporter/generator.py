@@ -1,22 +1,22 @@
 """
-FinSentry - SAR Report Generator
+Shield Matrix - FIR Report Generator
 ======================================
 
-Generates Suspicious Activity Reports (SARs) from investigation cases
+Generates Fraud Incident Records (SARs) from investigation dossiers
 and graph-derived context.
 
-The generator orchestrates the full SAR creation pipeline:
+The generator orchestrates the full FIR creation pipeline:
 
 1. **Retrieve** graph context via :class:`~graph_rag.retriever.GraphRetriever`.
 2. **Build** structured narrative context via
    :class:`~graph_rag.context_builder.ContextBuilder`.
-3. **Render** SAR sections using templates from
-   :mod:`sar_generator.templates`.
+3. **Render** FIR sections using templates from
+   :mod:`incident_reporter.templates`.
 4. **Assemble** the final :class:`SARReport`.
 
 Usage::
 
-    from sar_generator.generator import SARGenerator
+    from incident_reporter.generator import SARGenerator
 
     generator = SARGenerator(graph, analyzer)
     report = generator.generate_sar(case, transactions)
@@ -29,21 +29,21 @@ from typing import Optional, Sequence
 
 import networkx as nx
 
-from case_builder.models import Case
-from fraud_detection.models import DetectionResult
+from dossier_manager.models import Case
+from anomaly_engine.models import DetectionResult
 from graph_engine.analyzer import GraphAnalyzer
 from graph_rag.context_builder import ContextBuilder, InvestigationContext
 from graph_rag.retriever import GraphRetriever
 from ingestion.schema import NormalizedTransaction
-from sar_generator import templates
-from sar_generator.models import SARReport
+from incident_reporter import templates
+from incident_reporter.models import SARReport
 from utils.logging import get_logger
 
-logger = get_logger("sar_generator.generator")
+logger = get_logger("incident_reporter.generator")
 
 
 class SARGenerator:
-    """Generates Suspicious Activity Reports from investigation cases.
+    """Generates Fraud Incident Records from investigation dossiers.
 
     Orchestrates graph retrieval, context building, and template rendering
     to produce a structured :class:`SARReport`.
@@ -69,10 +69,10 @@ class SARGenerator:
         transactions: Sequence[NormalizedTransaction],
         fraud_results: Optional[Sequence[DetectionResult]] = None,
     ) -> SARReport:
-        """Generate a complete SAR report for an investigation case.
+        """Generate a complete FIR report for an investigation dossier.
 
         Args:
-            case:          The investigation case to report on.
+            case:          The investigation dossier to report on.
             transactions:  Full transaction dataset.
             fraud_results: Optional fraud detection results for enrichment.
 
@@ -85,13 +85,13 @@ class SARGenerator:
         # 2. Build investigation context
         ctx = self._context_builder.build_context(retrieved, case)
 
-        # 3. Render SAR sections
+        # 3. Render FIR sections
         report = self._assemble_report(ctx, case, transactions)
 
         logger.info(
-            "Generated SAR %s for case %s (risk=%.4f)",
+            "Generated FIR %s for case %s (risk=%.4f)",
             report.report_id,
-            case.case_id,
+            case.dossier_id,
             case.risk_score,
         )
         return report
@@ -102,7 +102,7 @@ class SARGenerator:
         transactions: Sequence[NormalizedTransaction],
         fraud_results: Optional[Sequence[DetectionResult]] = None,
     ) -> list[SARReport]:
-        """Generate SAR reports for multiple cases.
+        """Generate FIR reports for multiple cases.
 
         Args:
             cases:         Investigation cases.
@@ -116,7 +116,7 @@ class SARGenerator:
         for case in cases:
             report = self.generate_sar(case, transactions, fraud_results)
             reports.append(report)
-        logger.info("Generated %d SAR reports", len(reports))
+        logger.info("Generated %d FIR reports", len(reports))
         return reports
 
     # ------------------------------------------------------------------
@@ -130,7 +130,7 @@ class SARGenerator:
         transactions: Sequence[NormalizedTransaction],
     ) -> SARReport:
         """Assemble a SARReport from rendered template sections."""
-        report_id = f"SAR-{uuid.uuid4().hex[:8].upper()}"
+        report_id = f"FIR-{uuid.uuid4().hex[:8].upper()}"
 
         # Compute jurisdictions from case transactions
         case_txn_ids = set(case.transactions)
@@ -144,7 +144,7 @@ class SARGenerator:
 
         return SARReport(
             report_id=report_id,
-            case_id=case.case_id,
+            dossier_id=case.dossier_id,
             subject_entity=case.primary_entity,
             suspicious_activity_description=templates.suspicious_activity_description(ctx, case),
             transaction_summary=templates.transaction_evidence(ctx, case),

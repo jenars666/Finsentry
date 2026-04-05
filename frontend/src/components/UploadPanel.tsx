@@ -72,8 +72,8 @@ export default function UploadPanel({ onUpload, loading }: Props) {
   };
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-6">
-      <h3 className="text-base font-semibold text-gray-800 mb-3">
+    <div className="rounded-xl border border-cyan-900/40 bg-[#0b1120] border border-cyan-900/30 shadow-[0_0_15px_rgba(8,145,178,0.1)] p-6">
+      <h3 className="text-base font-semibold text-slate-200 mb-3">
         Upload Transactions
       </h3>
 
@@ -82,20 +82,20 @@ export default function UploadPanel({ onUpload, loading }: Props) {
         onDrop={handleDrop}
         onDragOver={(e) => e.preventDefault()}
         onClick={() => inputRef.current?.click()}
-        className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 px-6 py-10 transition hover:border-blue-400 hover:bg-blue-50/30"
+        className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-cyan-800/50 bg-[#050b14] px-6 py-10 transition hover:border-blue-400 hover:bg-cyan-950/30"
       >
         <svg className="mb-3 h-10 w-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
         </svg>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-slate-400">
           {fileName ? (
             <>
-              <span className="font-medium text-blue-600">{fileName}</span> —{" "}
+              <span className="font-medium text-cyan-500">{fileName}</span> —{" "}
               {rowCount} transactions
             </>
           ) : (
             <>
-              <span className="font-medium text-blue-600">Click to upload</span>{" "}
+              <span className="font-medium text-cyan-500">Click to upload</span>{" "}
               or drag & drop a CSV file
             </>
           )}
@@ -114,7 +114,7 @@ export default function UploadPanel({ onUpload, loading }: Props) {
         <button
           onClick={() => onUpload(parsed)}
           disabled={loading}
-          className="mt-4 w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="mt-4 w-full rounded-lg bg-cyan-500 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-cyan-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           {loading ? (
             <>

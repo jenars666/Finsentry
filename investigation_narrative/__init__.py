@@ -1,5 +1,5 @@
 """
-FinSentry - Investigation Narrative Package
+Shield Matrix - Investigation Narrative Package
 """
 
 from investigation_narrative.generator import NarrativeGenerator

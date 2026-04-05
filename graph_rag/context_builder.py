@@ -1,13 +1,13 @@
 """
-FinSentry - Context Builder
+Shield Matrix - Context Builder
 ================================
 
 Converts raw :class:`~graph_rag.retriever.RetrievedContext` into structured
-text sections suitable for SAR report generation.
+text sections suitable for FIR report generation.
 
 The builder transforms graph intelligence, fraud scores, and evidence into
-human-readable narrative blocks that the :class:`~sar_generator.generator.SARGenerator`
-can insert into SAR report templates.
+human-readable narrative blocks that the :class:`~incident_reporter.generator.SARGenerator`
+can insert into FIR report templates.
 
 Usage::
 
@@ -22,7 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Optional
 
-from case_builder.models import Case
+from dossier_manager.models import Case
 from graph_rag.retriever import RetrievedContext
 from utils.logging import get_logger
 
@@ -36,10 +36,10 @@ logger = get_logger("graph_rag.context_builder")
 
 @dataclass
 class InvestigationContext:
-    """Structured narrative context for SAR generation.
+    """Structured narrative context for FIR generation.
 
     Each field contains a pre-formatted text block ready for insertion
-    into a SAR report template.
+    into a FIR report template.
 
     Attributes:
         case_summary:              High-level case overview.
@@ -67,7 +67,7 @@ class ContextBuilder:
     """Builds structured narrative context from retrieved graph intelligence.
 
     Converts raw metrics, paths, and cycles into human-readable text
-    sections for SAR report generation.
+    sections for FIR report generation.
     """
 
     def build_context(
@@ -79,7 +79,7 @@ class ContextBuilder:
 
         Args:
             retrieved: Raw graph context from :class:`GraphRetriever`.
-            case:      The investigation case.
+            case:      The investigation dossier.
 
         Returns:
             An :class:`InvestigationContext` with formatted text blocks.
@@ -93,7 +93,7 @@ class ContextBuilder:
             supporting_evidence=self._build_evidence_section(case),
         )
 
-        logger.info("Built investigation context for case %s", case.case_id)
+        logger.info("Built investigation context for case %s", case.dossier_id)
         return ctx
 
     # ------------------------------------------------------------------
@@ -103,7 +103,7 @@ class ContextBuilder:
     def _build_case_summary(self, case: Case) -> str:
         """Generate a high-level case summary."""
         lines = [
-            f"Investigation Case {case.case_id}",
+            f"Investigation Dossier {case.dossier_id}",
             f"Primary Subject: {case.primary_entity}",
             f"Overall Risk Score: {case.risk_score:.2f}",
             f"Total Transactions Under Review: {len(case.transactions)}",

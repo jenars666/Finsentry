@@ -1,5 +1,5 @@
 """
-FinSentry - API Request/Response Schemas
+Shield Matrix - API Request/Response Schemas
 =============================================
 
 Pydantic models for all FastAPI endpoint request and response bodies.
@@ -106,9 +106,9 @@ class InvestigateRequest(BaseModel):
 
 
 class CaseOut(BaseModel):
-    """Serializable investigation case."""
+    """Serializable investigation dossier."""
 
-    case_id: str
+    dossier_id: str
     primary_entity: str
     related_entities: list[str]
     transactions: list[str]
@@ -127,7 +127,7 @@ class InvestigateResponse(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# /case/{case_id}
+# /case/{dossier_id}
 # ---------------------------------------------------------------------------
 
 
@@ -149,9 +149,9 @@ class EvidenceOut(BaseModel):
 
 
 class CaseDetailResponse(BaseModel):
-    """Response body for GET /case/{case_id}."""
+    """Response body for GET /case/{dossier_id}."""
 
-    case_id: str
+    dossier_id: str
     primary_entity: str
     related_entities: list[str]
     transactions: list[str]
@@ -164,21 +164,21 @@ class CaseDetailResponse(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# /sar/generate
+# /fir/generate
 # ---------------------------------------------------------------------------
 
 
 class SARGenerateRequest(BaseModel):
-    """Request body for POST /sar/generate."""
+    """Request body for POST /fir/generate."""
 
-    case_id: str
+    dossier_id: str
 
 
 class SARReportOut(BaseModel):
-    """Serializable SAR report."""
+    """Serializable FIR report."""
 
     report_id: str
-    case_id: str
+    dossier_id: str
     subject_entity: str
     report_date: str
     suspicious_activity_description: str
@@ -193,21 +193,21 @@ class SARReportOut(BaseModel):
 
 
 class SARGenerateResponse(BaseModel):
-    """Response body for POST /sar/generate."""
+    """Response body for POST /fir/generate."""
 
     report: SARReportOut
 
 
 # ---------------------------------------------------------------------------
-# /sar/validate
+# /fir/validate
 # ---------------------------------------------------------------------------
 
 
 class SARValidateRequest(BaseModel):
-    """Request body for POST /sar/validate."""
+    """Request body for POST /fir/validate."""
 
     report_id: str
-    case_id: str
+    dossier_id: str
     subject_entity: str
     suspicious_activity_description: str = ""
     transaction_summary: str = ""
@@ -230,7 +230,7 @@ class ViolationOut(BaseModel):
 
 
 class SARValidateResponse(BaseModel):
-    """Response body for POST /sar/validate."""
+    """Response body for POST /fir/validate."""
 
     report_id: str
     is_valid: bool
@@ -241,22 +241,22 @@ class SARValidateResponse(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# /sar/list  &  /sar/{report_id}
+# /fir/list  &  /fir/{report_id}
 # ---------------------------------------------------------------------------
 
 
 class SARListItem(BaseModel):
-    """Summary of a stored SAR report."""
+    """Summary of a stored FIR report."""
 
     report_id: str
-    case_id: str
+    dossier_id: str
     subject_entity: str
     report_date: str
     risk_score: float
 
 
 class SARListResponse(BaseModel):
-    """Response body for GET /sar/list."""
+    """Response body for GET /fir/list."""
 
     total: int
     reports: list[SARListItem]
@@ -308,7 +308,7 @@ class PipelineRunRequest(BaseModel):
 class PipelineCaseOut(BaseModel):
     """Case summary within pipeline results."""
 
-    case_id: str
+    dossier_id: str
     primary_entity: str
     risk_score: float
     transaction_count: int
@@ -316,10 +316,10 @@ class PipelineCaseOut(BaseModel):
 
 
 class PipelineSAROut(BaseModel):
-    """SAR summary within pipeline results."""
+    """FIR summary within pipeline results."""
 
     report_id: str
-    case_id: str
+    dossier_id: str
     subject_entity: str
     risk_score: float
     is_valid: bool
@@ -343,7 +343,7 @@ class PipelineRunResponse(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# /timeline/{case_id}
+# /timeline/{dossier_id}
 # ---------------------------------------------------------------------------
 
 
@@ -365,9 +365,9 @@ class TimelineEventOut(BaseModel):
 
 
 class TimelineResponse(BaseModel):
-    """Response body for GET /timeline/{case_id}."""
+    """Response body for GET /timeline/{dossier_id}."""
 
-    case_id: str
+    dossier_id: str
     total_events: int
     events: list[TimelineEventOut]
 
@@ -400,7 +400,7 @@ class HealthResponse(BaseModel):
     """Response body for GET /."""
 
     status: str = "ok"
-    service: str = "FinSentry"
+    service: str = "Shield Matrix"
     modules_loaded: int = 0
     transactions_loaded: int = 0
     cases_generated: int = 0

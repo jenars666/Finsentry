@@ -1,13 +1,13 @@
 """
-FinSentry - SAR Generator Data Models
+Shield Matrix - FIR Generator Data Models
 ==========================================
 
-Pydantic models for Suspicious Activity Report outputs.
+Pydantic models for Fraud Incident Record outputs.
 
 Models
 ------
 SARReport
-    A complete SAR report with all required sections for FinCEN BSA
+    A complete FIR report with all required sections for FinCEN BSA
     filing compliance.
 """
 
@@ -20,15 +20,15 @@ from pydantic import BaseModel, Field
 
 
 class SARReport(BaseModel):
-    """A structured Suspicious Activity Report (SAR).
+    """A structured Fraud Incident Record (FIR).
 
     Contains all sections required for regulatory filing, including
     subject information, suspicious activity narrative, transaction
     evidence, and risk assessment.
 
     Attributes:
-        report_id:                       Unique SAR identifier.
-        case_id:                         Originating investigation case.
+        report_id:                       Unique FIR identifier.
+        dossier_id:                         Originating investigation dossier.
         subject_entity:                  Primary entity under investigation.
         report_date:                     Report creation timestamp (UTC).
         suspicious_activity_description: Narrative describing the suspicious
@@ -45,7 +45,7 @@ class SARReport(BaseModel):
     """
 
     report_id: str
-    case_id: str
+    dossier_id: str
     subject_entity: str
     report_date: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc)

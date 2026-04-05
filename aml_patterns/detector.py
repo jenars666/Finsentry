@@ -1,5 +1,5 @@
 """
-FinSentry - AML Pattern Detection
+Shield Matrix - AML Pattern Detection
 =======================================
 
 Detects Anti-Money Laundering patterns in financial transaction data.
@@ -34,7 +34,7 @@ from typing import Dict, List, Optional, Sequence, Set
 import networkx as nx  # type: ignore[import-untyped]
 
 from aml_patterns.models import PatternDetection
-from fraud_detection.models import DetectionResult
+from anomaly_engine.models import DetectionResult
 from graph_engine.models import EntityRiskScore
 from ingestion.schema import NormalizedTransaction
 from utils.logging import get_logger

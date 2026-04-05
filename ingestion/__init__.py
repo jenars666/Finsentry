@@ -1,5 +1,5 @@
 """
-FinSentry - Transaction Ingestion Package
+Shield Matrix - Transaction Ingestion Package
 =============================================
 
 Provides a production-grade pipeline for loading, validating, normalizing,

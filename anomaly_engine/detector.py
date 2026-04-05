@@ -1,5 +1,5 @@
 """
-FinSentry - Fraud Detector
+Shield Matrix - Fraud Detector
 ==============================
 
 Core fraud-detection engine that trains anomaly-detection and supervised
@@ -7,7 +7,7 @@ models on normalised transaction features, then scores new transactions.
 
 Pipeline
 --------
-1. **Feature extraction** -- delegates to :mod:`fraud_detection.features`.
+1. **Feature extraction** -- delegates to :mod:`anomaly_engine.features`.
 2. **Anomaly detection** -- Isolation Forest (unsupervised).
 3. **Supervised scoring** -- Random Forest classifier trained on synthetic
    labels derived from the anomaly detector's output (bootstraps itself
@@ -22,7 +22,7 @@ LIME) can align their explanations.
 
 Usage::
 
-    from fraud_detection.detector import FraudDetector
+    from anomaly_engine.detector import FraudDetector
 
     detector = FraudDetector()
     detector.train(normalized_transactions)
@@ -39,13 +39,13 @@ import numpy as np
 from sklearn.ensemble import IsolationForest, RandomForestClassifier
 from sklearn.preprocessing import StandardScaler
 
-from fraud_detection.features import FEATURE_NAMES, build_feature_matrix
-from fraud_detection.models import DetectionResult, FraudScore, RiskLevel
+from anomaly_engine.features import FEATURE_NAMES, build_feature_matrix
+from anomaly_engine.models import DetectionResult, FraudScore, RiskLevel
 from ingestion.schema import NormalizedTransaction
 from utils.config import settings
 from utils.logging import get_logger
 
-logger = get_logger("fraud_detection.detector")
+logger = get_logger("anomaly_engine.detector")
 
 
 class FraudDetector:

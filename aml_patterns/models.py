@@ -1,5 +1,5 @@
 """
-FinSentry - AML Pattern Detection Models
+Shield Matrix - AML Pattern Detection Models
 =============================================
 
 Data models for Anti-Money Laundering pattern detection results.

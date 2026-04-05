@@ -1,5 +1,5 @@
 """
-FinSentry - Risk Explainer
+Shield Matrix - Risk Explainer
 ================================
 
 Generates human-readable explanations for entity risk scores.
